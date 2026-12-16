@@ -1,0 +1,3 @@
+node_modules
+# Variáveis de ambiente (senhas e conexão) ficam fora do git
+.env

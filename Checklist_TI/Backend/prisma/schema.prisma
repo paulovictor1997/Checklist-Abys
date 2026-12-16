@@ -1,0 +1,164 @@
+// Checklist TI - modelo de dados do MVP (documentação v1.1, seção "Modelo de dados").
+// Ajustes em relação ao esboço da documentação:
+//   - TipoAtualizacao ganhou EDICAO e REABERTURA (edições e reaberturas entram no histórico).
+//   - RegistroAcao ganhou descricao e alvo (alvoTipo/alvoId) sem chave estrangeira,
+//     para o registro continuar existindo depois que a tarefa for excluída.
+//   - Tabela Session declarada aqui para o `prisma migrate dev` não tratá-la como
+//     "drift" (ela é usada pelo connect-pg-simple com createTableIfMissing: false).
+//   - Índices nas colunas usadas em filtros, ordenação e chaves estrangeiras.
+//   - Quem enviou cada foto é o autor da atualização a que ela pertence.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Perfil {
+  ADMIN
+  TECNICO
+  CONSULTA
+}
+
+enum Status {
+  A_FAZER
+  EM_ANDAMENTO
+  CONCLUIDA
+  DESCARTADA
+}
+
+enum Prioridade {
+  ALTA
+  MEDIA
+  BAIXA
+}
+
+enum TipoAtualizacao {
+  CRIADA
+  NOTA
+  STATUS
+  ETAPA
+  EDICAO
+  DESCARTE
+  REABERTURA
+}
+
+model Usuario {
+  id                String    @id @default(uuid())
+  nome              String
+  login             String    @unique
+  email             String    @unique
+  perfil            Perfil    @default(TECNICO)
+  principal         Boolean   @default(false)
+  senhaHash         String
+  senhaTemporaria   Boolean   @default(true)
+  senhaExpiraEm     DateTime?
+  tentativasErradas Int       @default(0)
+  bloqueado         Boolean   @default(false)
+  ativo             Boolean   @default(true)
+  criadoEm          DateTime  @default(now())
+
+  tarefasResp    Tarefa[]           @relation("Responsavel")
+  tarefasCriadas Tarefa[]           @relation("Criador")
+  atualizacoes   Atualizacao[]
+  tokens         TokenRecuperacao[]
+  registros      RegistroAcao[]
+}
+
+model Tarefa {
+  id             String     @id @default(uuid())
+  numero         Int        @unique @default(autoincrement())
+  titulo         String
+  descricao      String
+  prioridade     Prioridade @default(MEDIA)
+  prazo          DateTime   @db.Date
+  loja           String?
+  status         Status     @default(A_FAZER)
+  motivoDescarte String?
+  responsavelId  String
+  responsavel    Usuario    @relation("Responsavel", fields: [responsavelId], references: [id])
+  criadoPorId    String
+  criadoPor      Usuario    @relation("Criador", fields: [criadoPorId], references: [id])
+  criadoEm       DateTime   @default(now())
+  atualizadoEm   DateTime   @updatedAt
+
+  etapas       Etapa[]
+  atualizacoes Atualizacao[]
+
+  @@index([status])
+  @@index([responsavelId])
+  @@index([prazo])
+}
+
+model Etapa {
+  id        String  @id @default(uuid())
+  texto     String
+  concluida Boolean @default(false)
+  ordem     Int
+  tarefaId  String
+  tarefa    Tarefa  @relation(fields: [tarefaId], references: [id], onDelete: Cascade)
+
+  @@index([tarefaId, ordem])
+}
+
+model Atualizacao {
+  id       String          @id @default(uuid())
+  tipo     TipoAtualizacao
+  texto    String
+  criadoEm DateTime        @default(now())
+  tarefaId String
+  tarefa   Tarefa          @relation(fields: [tarefaId], references: [id], onDelete: Cascade)
+  autorId  String
+  autor    Usuario         @relation(fields: [autorId], references: [id])
+  fotos    Foto[]
+
+  @@index([tarefaId, criadoEm])
+}
+
+model Foto {
+  id            String      @id @default(uuid())
+  caminho       String
+  tamanhoBytes  Int
+  atualizacaoId String
+  atualizacao   Atualizacao @relation(fields: [atualizacaoId], references: [id], onDelete: Cascade)
+
+  @@index([atualizacaoId])
+}
+
+model TokenRecuperacao {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  expiraEm  DateTime
+  usadoEm   DateTime?
+  usuarioId String
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id])
+
+  @@index([usuarioId])
+}
+
+model RegistroAcao {
+  id        String   @id @default(uuid())
+  acao      String // código da ação, ex.: LOGIN, TAREFA_CRIADA, USUARIO_DESATIVADO
+  descricao String // texto exibido na tela de registro
+  alvoTipo  String? // ex.: "Tarefa" ou "Usuario"
+  alvoId    String? // id do alvo, sem chave estrangeira de propósito
+  criadoEm  DateTime @default(now())
+  usuarioId String
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@index([criadoEm])
+  @@index([usuarioId])
+}
+
+// Tabela de sessões do express-session + connect-pg-simple.
+// Estrutura igual à do arquivo table.sql da biblioteca.
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("session")
+}

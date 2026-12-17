@@ -12,7 +12,7 @@ import { prisma } from "../lib/prisma.js";
 import { encerrarSessoesDoUsuario } from "../lib/sessao.js";
 import { CAMPOS_PUBLICOS_USUARIO, exigirLogin, exigirPerfil } from "../middlewares/autenticacao.js";
 import { registrarAcao } from "../services/registro.js";
-import { conflito, dadosInvalidos, naoEncontrado, proibido } from "../utils/erros.js";
+import { ErroHttp, conflito, dadosInvalidos, naoEncontrado, proibido } from "../utils/erros.js";
 import { prepararSenhaTemporaria } from "../utils/senhas.js";
 
 export const rotasUsuarios = Router();
@@ -82,6 +82,29 @@ async function verificarDuplicidade({ login, email }, ignorarId = null) {
   });
   if (existente?.login === login) throw conflito("Já existe um usuário com este login.");
   if (existente?.email === email) throw conflito("Já existe um usuário com este e-mail.");
+}
+
+// Decisão de 17/12/2026: quem é responsável ou está na equipe de tarefas em aberto
+// (A fazer ou Em andamento) não pode ser desativado nem passar para Consulta.
+// O Administrador transfere as tarefas (ou tira a pessoa da equipe) antes.
+async function exigirSemTarefasEmAberto(alvo, acao) {
+  const emAberto = { status: { in: ["A_FAZER", "EM_ANDAMENTO"] } };
+  const [comoResponsavel, naEquipe] = await Promise.all([
+    prisma.tarefa.count({ where: { ...emAberto, responsavelId: alvo.id } }),
+    prisma.tarefa.count({ where: { ...emAberto, equipe: { some: { usuarioId: alvo.id } } } }),
+  ]);
+  if (comoResponsavel + naEquipe === 0) return;
+
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const partes = [];
+  if (comoResponsavel) partes.push(`é responsável por ${plural(comoResponsavel, "tarefa em aberto", "tarefas em aberto")}`);
+  if (naEquipe) partes.push(`está na equipe de ${plural(naEquipe, "tarefa em aberto", "tarefas em aberto")}`);
+  throw new ErroHttp(
+    409,
+    `${alvo.nome} ${partes.join(" e ")}. ` +
+      `Transfira as tarefas para outro responsável e tire a pessoa das equipes antes de ${acao}.`,
+    "RESPONSAVEL_COM_TAREFAS",
+  );
 }
 
 function tratarUnicidade(erro) {
@@ -160,6 +183,7 @@ rotasUsuarios.patch("/:id", async (req, res) => {
   if (dados.perfil) {
     exigirNaoSiMesmo(ator, alvo, "Você não pode alterar o seu próprio perfil.");
     if (alvo.principal) throw proibido("O administrador principal precisa continuar com o perfil de Administrador.");
+    if (dados.perfil === "CONSULTA") await exigirSemTarefasEmAberto(alvo, "mudar o perfil para Consulta");
   }
   if (dados.email) await verificarDuplicidade({ email: dados.email }, alvo.id);
 
@@ -231,7 +255,7 @@ function rotaDeSituacao(caminho, { validar, dados, acao, descricao, encerrarSess
     const ator = req.usuario;
     const alvo = await buscarAlvo(req.params.id);
     exigirPrincipalSeAlvoAdmin(ator, alvo);
-    validar(ator, alvo);
+    await validar(ator, alvo);
 
     const usuario = await prisma.$transaction(async (tx) => {
       const atualizado = await tx.usuario.update({
@@ -261,10 +285,11 @@ rotaDeSituacao("/:id/desbloquear", {
 });
 
 rotaDeSituacao("/:id/desativar", {
-  validar: (ator, alvo) => {
+  validar: async (ator, alvo) => {
     exigirNaoSiMesmo(ator, alvo, "Você não pode desativar o seu próprio usuário.");
     if (alvo.principal) throw proibido("O administrador principal não pode ser desativado.");
     if (!alvo.ativo) throw dadosInvalidos("Este usuário já está desativado.");
+    await exigirSemTarefasEmAberto(alvo, "desativar o usuário");
   },
   dados: { ativo: false },
   acao: "USUARIO_DESATIVADO",

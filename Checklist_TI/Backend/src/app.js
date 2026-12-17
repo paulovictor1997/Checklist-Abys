@@ -4,6 +4,7 @@ import { config } from "./config.js";
 import { middlewareSessao } from "./lib/sessao.js";
 import { rotaNaoEncontrada, tratarErros } from "./middlewares/erros.js";
 import { rotasAuth } from "./routes/auth.js";
+import { rotasTarefas } from "./routes/tarefas.js";
 import { rotasUsuarios } from "./routes/usuarios.js";
 
 export const app = express();
@@ -18,6 +19,7 @@ app.use(middlewareSessao);
 app.get("/api/saude", (_req, res) => res.json({ ok: true }));
 app.use("/api/auth", rotasAuth);
 app.use("/api/usuarios", rotasUsuarios);
+app.use("/api/tarefas", rotasTarefas);
 
 app.use("/api", rotaNaoEncontrada);
 app.use(tratarErros);

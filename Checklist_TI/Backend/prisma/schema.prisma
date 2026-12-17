@@ -7,6 +7,8 @@
 //     "drift" (ela é usada pelo connect-pg-simple com createTableIfMissing: false).
 //   - Índices nas colunas usadas em filtros, ordenação e chaves estrangeiras.
 //   - Quem enviou cada foto é o autor da atualização a que ela pertence.
+//   - TarefaEquipe (decisão de 17/12/2026): além do responsável principal, a tarefa pode ter
+//     uma equipe com outras pessoas envolvidas (ex.: montagem de loja).
 
 generator client {
   provider = "prisma-client-js"
@@ -62,6 +64,7 @@ model Usuario {
 
   tarefasResp    Tarefa[]           @relation("Responsavel")
   tarefasCriadas Tarefa[]           @relation("Criador")
+  tarefasEquipe  TarefaEquipe[]
   atualizacoes   Atualizacao[]
   tokens         TokenRecuperacao[]
   registros      RegistroAcao[]
@@ -86,10 +89,22 @@ model Tarefa {
 
   etapas       Etapa[]
   atualizacoes Atualizacao[]
+  equipe       TarefaEquipe[]
 
   @@index([status])
   @@index([responsavelId])
   @@index([prazo])
+}
+
+// Equipe da tarefa: pessoas envolvidas além do responsável principal.
+model TarefaEquipe {
+  tarefaId  String
+  tarefa    Tarefa  @relation(fields: [tarefaId], references: [id], onDelete: Cascade)
+  usuarioId String
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@id([tarefaId, usuarioId])
+  @@index([usuarioId])
 }
 
 model Etapa {

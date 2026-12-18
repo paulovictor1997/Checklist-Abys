@@ -1,5 +1,6 @@
 // Regras e formatação das tarefas, usadas pelas rotas de /api/tarefas.
 import { prisma } from "../lib/prisma.js";
+import { urlDaFoto } from "./fotos.js";
 import { formatarDia, hojeBrasilia, lerDia } from "../utils/datas.js";
 import { ErroHttp, dadosInvalidos, naoEncontrado } from "../utils/erros.js";
 
@@ -137,7 +138,7 @@ export const INCLUDE_DETALHE = {
     orderBy: { criadoEm: "desc" },
     include: {
       autor: { select: { id: true, nome: true } },
-      fotos: { select: { id: true, tamanhoBytes: true } },
+      fotos: { select: { id: true, tamanhoBytes: true }, orderBy: { ordem: "asc" } },
     },
   },
 };
@@ -217,7 +218,7 @@ export function formatarTarefaDetalhe(tarefa) {
       texto: a.texto,
       criadoEm: a.criadoEm,
       autor: a.autor,
-      fotos: a.fotos,
+      fotos: a.fotos.map((f) => ({ id: f.id, tamanhoBytes: f.tamanhoBytes, url: urlDaFoto(f.id) })),
     })),
   };
 }

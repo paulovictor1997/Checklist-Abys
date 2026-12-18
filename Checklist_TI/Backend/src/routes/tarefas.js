@@ -1,4 +1,4 @@
-// Tarefas: CRUD, filtros, status, etapas, equipe, atualizações, descarte e exclusão.
+// Tarefas: CRUD, filtros, status, etapas, equipe, atualizações com fotos, descarte e exclusão.
 // Rotas sob /api/tarefas. A tarefa é identificada pelo número (ex.: /api/tarefas/12).
 //
 // Permissões (documentação, "Perfis"):
@@ -8,6 +8,7 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { exigirLogin, exigirPerfil } from "../middlewares/autenticacao.js";
+import { apagarArquivos, gravarFotos, prepararFotos, receberFotos } from "../services/fotos.js";
 import { registrarAcao } from "../services/registro.js";
 import {
   INCLUDE_LISTA,
@@ -426,7 +427,7 @@ rotasTarefas.post("/:numero/reabrir", podeEditar, async (req, res) => {
 
 // ── Excluir definitivamente (só descartada, só Administrador, com confirmação) ─
 // O corpo precisa trazer { "confirmacao": <número da tarefa> }, para não excluir por engano.
-// Apaga a tarefa, as etapas, o histórico e as fotos (os arquivos das fotos entram na etapa 4).
+// Apaga a tarefa, as etapas, o histórico, as fotos e os arquivos das fotos no disco.
 // O registro de ações guarda quem excluiu e quando.
 rotasTarefas.delete("/:numero", somenteAdmin, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, null);
@@ -437,11 +438,17 @@ rotasTarefas.delete("/:numero", somenteAdmin, async (req, res) => {
     throw dadosInvalidos(`Para confirmar a exclusão, envie o número da tarefa (${tarefa.numero}) em "confirmacao".`);
   }
 
-  await prisma.$transaction(async (tx) => {
+  const fotos = await prisma.$transaction(async (tx) => {
+    const fotos = await tx.foto.findMany({
+      where: { atualizacao: { tarefaId: tarefa.id } },
+      select: { caminho: true },
+    });
     await registrarAcao(
       {
         acao: "TAREFA_EXCLUIDA",
-        descricao: `Tarefa ${ref(tarefa)} excluída definitivamente, com o histórico e as fotos.`,
+        descricao:
+          `Tarefa ${ref(tarefa)} excluída definitivamente, com o histórico` +
+          (fotos.length ? ` e ${fotos.length === 1 ? "1 foto" : `${fotos.length} fotos`}.` : "."),
         usuarioId: req.usuario.id,
         alvoTipo: "Tarefa",
         alvoId: tarefa.id,
@@ -450,7 +457,12 @@ rotasTarefas.delete("/:numero", somenteAdmin, async (req, res) => {
     );
     // Etapas, atualizações e fotos saem junto (onDelete: Cascade no schema).
     await tx.tarefa.delete({ where: { id: tarefa.id } });
+    return fotos;
   });
+
+  // Os arquivos só são apagados depois que a exclusão no banco deu certo.
+  // Se algum não puder ser apagado, o erro fica no console e a exclusão continua valendo.
+  await apagarArquivos(fotos.map((f) => f.caminho));
 
   res.status(204).end();
 });
@@ -544,16 +556,50 @@ rotasTarefas.delete("/:numero/etapas/:etapaId", podeEditar, async (req, res) => 
   await responderDetalhe(res, tarefa.numero);
 });
 
-// ── Atualizações (registro do andamento) ─────────────────────────────────────
-// Na etapa 4 esta rota passa a aceitar fotos junto com o texto.
-rotasTarefas.post("/:numero/atualizacoes", podeEditar, async (req, res) => {
+// ── Atualizações (registro do andamento, com fotos) ──────────────────────────
+// Aceita dois formatos:
+//   - JSON { texto }: atualização só com texto.
+//   - multipart/form-data com o campo "texto" e até 10 arquivos no campo "fotos".
+// Com fotos, o texto é opcional (ex.: o técnico só tira a foto pelo celular).
+
+// Confere a tarefa ANTES de receber os arquivos: tarefa inexistente ou descartada é
+// recusada sem o servidor precisar ler as fotos.
+async function carregarTarefaEditavel(req, _res, next) {
   const tarefa = await buscarTarefa(req.params.numero, null);
   exigirNaoDescartada(tarefa);
-  const texto = validar.nota(req.body?.texto);
+  req.tarefa = tarefa;
+  next();
+}
 
-  await prisma.$transaction((tx) =>
-    registrarHistorico(tx, { tarefaId: tarefa.id, autorId: req.usuario.id, tipo: "NOTA", texto }),
-  );
+const textoSoDeFotos = (quantidade) => (quantidade === 1 ? "1 foto enviada." : `${quantidade} fotos enviadas.`);
+
+rotasTarefas.post("/:numero/atualizacoes", podeEditar, carregarTarefaEditavel, receberFotos, async (req, res) => {
+  const { tarefa } = req;
+  const arquivos = req.files ?? [];
+  const textoInformado = typeof req.body?.texto === "string" ? req.body.texto.trim() : "";
+  const texto = arquivos.length && !textoInformado ? textoSoDeFotos(arquivos.length) : validar.nota(req.body?.texto);
+
+  // Converte tudo antes de gravar; grava no disco antes do banco. Se o banco falhar,
+  // os arquivos recém-gravados são apagados, para não sobrar foto sem dono.
+  const gravadas = await gravarFotos(await prepararFotos(arquivos));
+  try {
+    await prisma.$transaction(async (tx) => {
+      const atualizacao = await registrarHistorico(tx, {
+        tarefaId: tarefa.id,
+        autorId: req.usuario.id,
+        tipo: "NOTA",
+        texto,
+      });
+      if (gravadas.length) {
+        await tx.foto.createMany({
+          data: gravadas.map((foto, i) => ({ ...foto, ordem: i + 1, atualizacaoId: atualizacao.id })),
+        });
+      }
+    });
+  } catch (erro) {
+    await apagarArquivos(gravadas.map((f) => f.caminho));
+    throw erro;
+  }
 
   await responderDetalhe(res, tarefa.numero, 201);
 });

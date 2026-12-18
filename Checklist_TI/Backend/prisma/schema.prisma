@@ -6,7 +6,7 @@
 //   - Tabela Session declarada aqui para o `prisma migrate dev` não tratá-la como
 //     "drift" (ela é usada pelo connect-pg-simple com createTableIfMissing: false).
 //   - Índices nas colunas usadas em filtros, ordenação e chaves estrangeiras.
-//   - Quem enviou cada foto é o autor da atualização a que ela pertence.
+//   - Quem enviou cada foto é o autor da atualização a que ela pertence. Foto ganhou "ordem".
 //   - TarefaEquipe (decisão de 17/12/2026): além do responsável principal, a tarefa pode ter
 //     uma equipe com outras pessoas envolvidas (ex.: montagem de loja).
 
@@ -132,10 +132,13 @@ model Atualizacao {
   @@index([tarefaId, criadoEm])
 }
 
+// caminho: relativo à pasta de fotos (ex.: "2026/12/<uuid>.jpg"); o arquivo fica no disco.
+// ordem: posição da foto na atualização (a ordem em que foram escolhidas no envio).
 model Foto {
   id            String      @id @default(uuid())
   caminho       String
   tamanhoBytes  Int
+  ordem         Int         @default(0)
   atualizacaoId String
   atualizacao   Atualizacao @relation(fields: [atualizacaoId], references: [id], onDelete: Cascade)
 

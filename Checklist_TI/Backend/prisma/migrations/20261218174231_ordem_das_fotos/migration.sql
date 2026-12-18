@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Foto" ADD COLUMN     "ordem" INTEGER NOT NULL DEFAULT 0;

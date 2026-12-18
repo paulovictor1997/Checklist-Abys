@@ -1,3 +1,5 @@
 node_modules
 # Variáveis de ambiente (senhas e conexão) ficam fora do git
 .env
+# Fotos enviadas nas tarefas (ficam só no servidor e entram no backup)
+/fotos/

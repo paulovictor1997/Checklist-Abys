@@ -1,0 +1,2735 @@
+{
+  "info": {
+    "name": "Checklist TI - API",
+    "description": "Testes de todas as rotas da API do Checklist TI (etapa 6). Rode a coleção inteira, em ordem, pelo Collection Runner. Antes, preencha adminLogin e adminSenha no ambiente 'Checklist TI - local'. Instruções completas em testes-api/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Preparação e login",
+      "description": "Encerra uma sessão que tenha sobrado, confere as recusas sem login e entra como Administrador.",
+      "item": [
+        {
+          "name": "Sair (limpa sessão anterior)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Saúde da API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ok = true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/saude"
+          }
+        },
+        {
+          "name": "Sem login: quem sou eu → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código NAO_AUTENTICADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"NAO_AUTENTICADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Sem login: tarefas → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código NAO_AUTENTICADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"NAO_AUTENTICADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas"
+          }
+        },
+        {
+          "name": "Login sem senha → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código DADOS_INVALIDOS\", () => pm.expect(pm.response.json().codigo).to.eql(\"DADOS_INVALIDOS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"alguem\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login inexistente → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código LOGIN_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LOGIN_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"nao.existe.api\",\n  \"senha\": \"qualquer-senha\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login do Administrador",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"adminLogin\") || !pm.environment.get(\"adminSenha\")) {",
+                  "        throw new Error(\"Preencha adminLogin e adminSenha no ambiente 'Checklist TI - local' antes de rodar.\");",
+                  "    }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "    if (pm.response.code !== 200) {",
+                  "        // Para a execução: evita somar tentativas erradas na conta do Administrador.",
+                  "        (pm.execution && pm.execution.setNextRequest ? pm.execution.setNextRequest(null) : postman.setNextRequest(null));",
+                  "        throw new Error(\"Login do Administrador falhou: \" + (r.erro || pm.response.code) + \" A execução foi interrompida.\");",
+                  "    }",
+                  "    pm.test(\"Perfil Administrador\", () => pm.expect(r.usuario.perfil).to.eql(\"ADMIN\"));",
+                  "    pm.test(\"Senha já é definitiva\", () => pm.expect(r.trocarSenha, \"Entre no sistema e crie a senha definitiva do Administrador antes\").to.eql(false));",
+                  "    if (r.trocarSenha) { (pm.execution && pm.execution.setNextRequest ? pm.execution.setNextRequest(null) : postman.setNextRequest(null)); }",
+                  "    pm.test(\"Resposta sem o hash da senha\", () => pm.expect(r.usuario).to.not.have.property(\"senhaHash\"));",
+                  "    pm.collectionVariables.set(\"adminId\", r.usuario.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"senha\": \"{{adminSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quem sou eu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"É o Administrador\", () => pm.expect(pm.response.json().usuario.id).to.eql(pm.collectionVariables.get(\"adminId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Usuários (Administrador)",
+      "description": "Prepara os usuários de teste api.tecnico e api.consulta. Na primeira execução eles são criados; nas próximas, reaproveitados (reativados e com senha nova).",
+      "item": [
+        {
+          "name": "Listar usuários",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json().usuarios;",
+                  "    pm.test(\"Lista de usuários\", () => pm.expect(lista).to.be.an(\"array\").that.is.not.empty);",
+                  "    pm.test(\"Nenhum usuário traz o hash da senha\", () => pm.expect(lista.some((u) => \"senhaHash\" in u)).to.eql(false));",
+                  "    for (const [variavel, login] of [[\"tecnico\", \"api.tecnico\"], [\"consulta\", \"api.consulta\"]]) {",
+                  "        const u = lista.find((x) => x.login === login);",
+                  "        if (u) pm.collectionVariables.set(variavel + \"Id\", u.id);",
+                  "        else pm.collectionVariables.unset(variavel + \"Id\");",
+                  "    }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
+        {
+          "name": "Cadastrar técnico de teste (ou já existe → 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 ou 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 201) {",
+                  "      const r = pm.response.json();",
+                  "      pm.collectionVariables.set(\"tecnicoId\", r.usuario.id);",
+                  "      pm.test(\"Senha temporária gerada\", () => pm.expect(r.senhaTemporaria).to.be.a(\"string\").with.length.above(7));",
+                  "  } else {",
+                  "      pm.test(\"Usuário já existia (achado na lista)\", () => pm.expect(pm.collectionVariables.get(\"tecnicoId\")).to.be.ok);",
+                  "  }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"API Técnico (teste)\",\n  \"login\": \"api.tecnico\",\n  \"email\": \"api.tecnico@teste.invalid\",\n  \"perfil\": \"TECNICO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reativar técnico (se estiver desativado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 ou 400\", () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}/reativar"
+          }
+        },
+        {
+          "name": "Redefinir senha do técnico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "  pm.test(\"Nova senha temporária\", () => pm.expect(r.senhaTemporaria).to.be.a(\"string\"));",
+                  "  pm.test(\"Desbloqueado e ativo\", () => pm.expect(r.usuario.bloqueado === false && r.usuario.ativo === true).to.eql(true));",
+                  "  pm.collectionVariables.set(\"tecnicoSenhaTemp\", r.senhaTemporaria);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}/redefinir-senha"
+          }
+        },
+        {
+          "name": "Cadastrar consulta de teste (ou já existe → 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 ou 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 201) {",
+                  "      const r = pm.response.json();",
+                  "      pm.collectionVariables.set(\"consultaId\", r.usuario.id);",
+                  "      pm.test(\"Senha temporária gerada\", () => pm.expect(r.senhaTemporaria).to.be.a(\"string\").with.length.above(7));",
+                  "  } else {",
+                  "      pm.test(\"Usuário já existia (achado na lista)\", () => pm.expect(pm.collectionVariables.get(\"consultaId\")).to.be.ok);",
+                  "  }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"API Consulta (teste)\",\n  \"login\": \"api.consulta\",\n  \"email\": \"api.consulta@teste.invalid\",\n  \"perfil\": \"CONSULTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reativar consulta (se estiver desativado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 ou 400\", () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{consultaId}}/reativar"
+          }
+        },
+        {
+          "name": "Redefinir senha do consulta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "  pm.test(\"Nova senha temporária\", () => pm.expect(r.senhaTemporaria).to.be.a(\"string\"));",
+                  "  pm.test(\"Desbloqueado e ativo\", () => pm.expect(r.usuario.bloqueado === false && r.usuario.ativo === true).to.eql(true));",
+                  "  pm.collectionVariables.set(\"consultaSenhaTemp\", r.senhaTemporaria);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{consultaId}}/redefinir-senha"
+          }
+        },
+        {
+          "name": "Cadastrar com login inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código DADOS_INVALIDOS\", () => pm.expect(pm.response.json().codigo).to.eql(\"DADOS_INVALIDOS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Inválido\",\n  \"login\": \"Login Com Espaço\",\n  \"email\": \"invalido@teste.invalid\",\n  \"perfil\": \"TECNICO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cadastrar login repetido → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Código CONFLITO\", () => pm.expect(pm.response.json().codigo).to.eql(\"CONFLITO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Repetido\",\n  \"login\": \"api.tecnico\",\n  \"email\": \"outro.email@teste.invalid\",\n  \"perfil\": \"TECNICO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Detalhe do técnico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const u = pm.response.json().usuario;",
+                  "    pm.test(\"Perfil Técnico\", () => pm.expect(u.perfil).to.eql(\"TECNICO\"));",
+                  "    pm.test(\"Sem o hash da senha\", () => pm.expect(u).to.not.have.property(\"senhaHash\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}"
+          }
+        },
+        {
+          "name": "Editar e-mail inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sem-arroba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mudar perfil da consulta para Técnico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Agora é Técnico\", () => pm.expect(pm.response.json().usuario.perfil).to.eql(\"TECNICO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{consultaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"TECNICO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Voltar o perfil da consulta para Consulta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Voltou a Consulta\", () => pm.expect(pm.response.json().usuario.perfil).to.eql(\"CONSULTA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios/{{consultaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"CONSULTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Administrador não desativa a si mesmo → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{adminId}}/desativar"
+          }
+        },
+        {
+          "name": "Administrador não redefine a própria senha aqui → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{adminId}}/redefinir-senha"
+          }
+        },
+        {
+          "name": "Desbloquear quem não está bloqueado → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}/desbloquear"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Técnico: primeiro acesso e senha",
+      "description": "Entra com a senha temporária, cria a senha definitiva e testa \"Alterar minha senha\".",
+      "item": [
+        {
+          "name": "Sair",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Login do técnico com senha temporária",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Precisa criar a senha definitiva\", () => pm.expect(pm.response.json().trocarSenha).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.tecnico\",\n  \"senha\": \"{{tecnicoSenhaTemp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Antes da senha definitiva: tarefas → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Código TROCA_DE_SENHA_OBRIGATORIA\", () => pm.expect(pm.response.json().codigo).to.eql(\"TROCA_DE_SENHA_OBRIGATORIA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas"
+          }
+        },
+        {
+          "name": "Senha definitiva com confirmação diferente → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/nova-senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"novaSenha\": \"Api#Senha1234\",\n  \"confirmacao\": \"Api#Outra1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar senha definitiva",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const aleatorio = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6).toUpperCase();",
+                  "pm.collectionVariables.set(\"tecnicoSenha\", \"Api#\" + aleatorio + \"9\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Troca concluída\", () => pm.expect(pm.response.json().trocarSenha).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/nova-senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"novaSenha\": \"{{tecnicoSenha}}\",\n  \"confirmacao\": \"{{tecnicoSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Alterar minha senha com a senha atual errada → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código SENHA_ATUAL_INCORRETA\", () => pm.expect(pm.response.json().codigo).to.eql(\"SENHA_ATUAL_INCORRETA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/alterar-senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senhaAtual\": \"senha-errada\",\n  \"novaSenha\": \"Api#Nova12345\",\n  \"confirmacao\": \"Api#Nova12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Alterar minha senha",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"tecnicoSenhaAnterior\", pm.collectionVariables.get(\"tecnicoSenha\"));",
+                  "    ",
+                  "const aleatorio = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6).toUpperCase();",
+                  "pm.collectionVariables.set(\"tecnicoSenha\", \"Api#\" + aleatorio + \"9\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/alterar-senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senhaAtual\": \"{{tecnicoSenhaAnterior}}\",\n  \"novaSenha\": \"{{tecnicoSenha}}\",\n  \"confirmacao\": \"{{tecnicoSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Tarefas, etapas e fotos (Técnico)",
+      "description": "Ciclo completo de uma tarefa: criar, listar, editar, status, etapas, atualizações com foto, descartar e reabrir.",
+      "item": [
+        {
+          "name": "Responsáveis possíveis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"O técnico aparece\", () => pm.expect(pm.response.json().responsaveis.map((r) => r.id)).to.include(pm.collectionVariables.get(\"tecnicoId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/responsaveis"
+          }
+        },
+        {
+          "name": "Criar tarefa sem título → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código DADOS_INVALIDOS\", () => pm.expect(pm.response.json().codigo).to.eql(\"DADOS_INVALIDOS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Sem título\",\n  \"prioridade\": \"ALTA\",\n  \"prazo\": \"2026-12-31\",\n  \"responsavelId\": \"{{tecnicoId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar tarefa",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Prazo = ontem (no horário de Brasília), para a tarefa já nascer atrasada.",
+                  "    const ontem = new Date(Date.now() - 3 * 3600e3 - 24 * 3600e3).toISOString().slice(0, 10);",
+                  "    pm.collectionVariables.set(\"ontem\", ontem);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const t = pm.response.json().tarefa;",
+                  "    pm.collectionVariables.set(\"tarefaNumero\", t.numero);",
+                  "    pm.collectionVariables.set(\"tarefaId\", t.id);",
+                  "    pm.collectionVariables.set(\"etapaId\", t.etapas[0].id);",
+                  "    pm.test(\"Status A fazer\", () => pm.expect(t.status).to.eql(\"A_FAZER\"));",
+                  "    pm.test(\"Já nasce atrasada (prazo ontem)\", () => pm.expect(t.atrasada).to.eql(true));",
+                  "    pm.test(\"2 etapas\", () => pm.expect(t.progresso).to.eql({ concluidas: 0, total: 2 }));",
+                  "    pm.test(\"Histórico: criada\", () => pm.expect(t.historico[0].tipo).to.eql(\"CRIADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Teste da API\",\n  \"descricao\": \"Tarefa criada pela coleção de testes do Postman.\",\n  \"prioridade\": \"ALTA\",\n  \"prazo\": \"{{ontem}}\",\n  \"loja\": \"Loja Teste\",\n  \"responsavelId\": \"{{tecnicoId}}\",\n  \"equipeIds\": [],\n  \"etapas\": [\n    \"Primeira etapa\",\n    \"Segunda etapa\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Buscar a tarefa pelo número",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "    pm.test(\"Encontrou a tarefa\", () => pm.expect(r.tarefas.map((t) => t.numero)).to.include(Number(pm.collectionVariables.get(\"tarefaNumero\"))));",
+                  "    pm.test(\"Traz paginação e contagem por status\", () => pm.expect(r).to.have.keys(\"tarefas\", \"paginacao\", \"contagemPorStatus\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas?busca=%23{{tarefaNumero}}"
+          }
+        },
+        {
+          "name": "Listar atrasadas do técnico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"A tarefa está entre as atrasadas\", () => pm.expect(pm.response.json().tarefas.map((t) => t.numero)).to.include(Number(pm.collectionVariables.get(\"tarefaNumero\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas?atrasadas=true&pessoaId={{tecnicoId}}"
+          }
+        },
+        {
+          "name": "Status inválido no filtro → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas?status=QUALQUER"
+          }
+        },
+        {
+          "name": "Detalhe da tarefa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tem descrição, etapas e histórico\", () => pm.expect(pm.response.json().tarefa).to.include.keys(\"descricao\", \"etapas\", \"historico\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}"
+          }
+        },
+        {
+          "name": "Tarefa inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/99999999"
+          }
+        },
+        {
+          "name": "Editar tarefa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json().tarefa;",
+                  "    pm.test(\"Título e prioridade mudaram\", () => pm.expect([t.titulo, t.prioridade]).to.eql([\"Teste da API (editada)\", \"MEDIA\"]));",
+                  "    pm.test(\"Histórico: edição\", () => pm.expect(t.historico[0].tipo).to.eql(\"EDICAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Teste da API (editada)\",\n  \"prioridade\": \"MEDIA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Prazo que não existe → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prazo\": \"2026-02-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mudar status para Em andamento",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Em andamento\", () => pm.expect(pm.response.json().tarefa.status).to.eql(\"EM_ANDAMENTO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EM_ANDAMENTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mesmo status de novo → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EM_ANDAMENTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Adicionar etapa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const etapas = pm.response.json().tarefa.etapas;",
+                  "    pm.test(\"3 etapas\", () => pm.expect(etapas).to.have.length(3));",
+                  "    pm.collectionVariables.set(\"etapaNovaId\", etapas[etapas.length - 1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/etapas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Etapa extra\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Concluir a primeira etapa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"1 de 3 concluída\", () => pm.expect(pm.response.json().tarefa.progresso).to.eql({ concluidas: 1, total: 3 }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/etapas/{{etapaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"concluida\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remover a etapa extra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Voltou a 2 etapas\", () => pm.expect(pm.response.json().tarefa.etapas).to.have.length(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/etapas/{{etapaNovaId}}"
+          }
+        },
+        {
+          "name": "Atualização só com texto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Nota no histórico\", () => pm.expect(pm.response.json().tarefa.historico[0]).to.include({ tipo: \"NOTA\", texto: \"Andamento registrado pela coleção de testes.\" }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/atualizacoes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Andamento registrado pela coleção de testes.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Atualização com foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const nota = pm.response.json().tarefa.historico[0];",
+                  "    pm.test(\"1 foto na atualização\", () => pm.expect(nota.fotos).to.have.length(1));",
+                  "    pm.test(\"Foto com endereço\", () => pm.expect(nota.fotos[0].url).to.eql(\"/api/fotos/\" + nota.fotos[0].id));",
+                  "    pm.collectionVariables.set(\"fotoId\", nota.fotos[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/atualizacoes",
+            "description": "Envia o arquivo foto-teste.jpg (pasta testes-api). Se o Postman não achar o arquivo, selecione-o de novo no campo \"fotos\" da aba Body.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "texto",
+                  "value": "Foto enviada pela coleção de testes.",
+                  "type": "text"
+                },
+                {
+                  "key": "fotos",
+                  "type": "file",
+                  "src": "foto-teste.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Arquivo que não é imagem → 415",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 415\", () => pm.response.to.have.status(415));",
+                  "pm.test(\"Código TIPO_DE_ARQUIVO_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"TIPO_DE_ARQUIVO_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/atualizacoes",
+            "description": "Envia arquivo-invalido.jpg: um texto com extensão .jpg, que o servidor deve recusar.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "texto",
+                  "value": "Isto deve ser recusado.",
+                  "type": "text"
+                },
+                {
+                  "key": "fotos",
+                  "type": "file",
+                  "src": "arquivo-invalido.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver a foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"É uma imagem JPEG\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"image/jpeg\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/fotos/{{fotoId}}"
+          }
+        },
+        {
+          "name": "Técnico não exclui tarefa → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Código SEM_PERMISSAO\", () => pm.expect(pm.response.json().codigo).to.eql(\"SEM_PERMISSAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmacao\": \"{{tarefaNumero}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Descartar sem motivo → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/descartar",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Descartar tarefa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Descartada\", () => pm.expect(pm.response.json().tarefa.status).to.eql(\"DESCARTADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/descartar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Teste da API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar tarefa descartada → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Código TAREFA_DESCARTADA\", () => pm.expect(pm.response.json().codigo).to.eql(\"TAREFA_DESCARTADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Não pode\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reabrir tarefa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reaberta em A fazer\", () => pm.expect(pm.response.json().tarefa.status).to.eql(\"A_FAZER\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/reabrir",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Consulta: somente leitura e bloqueio",
+      "description": "O perfil Consulta vê tudo e não altera nada. No fim, 5 senhas erradas bloqueiam o usuário.",
+      "item": [
+        {
+          "name": "Sair",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Login da consulta com senha temporária",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Precisa criar a senha definitiva\", () => pm.expect(pm.response.json().trocarSenha).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.consulta\",\n  \"senha\": \"{{consultaSenhaTemp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Criar senha definitiva",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const aleatorio = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6).toUpperCase();",
+                  "pm.collectionVariables.set(\"consultaSenha\", \"Api#\" + aleatorio + \"9\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/nova-senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"novaSenha\": \"{{consultaSenha}}\",\n  \"confirmacao\": \"{{consultaSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulta lista tarefas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas"
+          }
+        },
+        {
+          "name": "Consulta vê o detalhe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}"
+          }
+        },
+        {
+          "name": "Consulta vê a foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/fotos/{{fotoId}}"
+          }
+        },
+        {
+          "name": "Consulta não cria tarefa → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Código SEM_PERMISSAO\", () => pm.expect(pm.response.json().codigo).to.eql(\"SEM_PERMISSAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"x\",\n  \"descricao\": \"x\",\n  \"prioridade\": \"BAIXA\",\n  \"prazo\": \"2026-12-31\",\n  \"responsavelId\": \"{{tecnicoId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulta não registra atualização → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/atualizacoes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulta não vê usuários → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
+        {
+          "name": "Consulta não vê o registro de ações → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registro"
+          }
+        },
+        {
+          "name": "Sair",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Senha errada 1 de 5 → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código LOGIN_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LOGIN_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.consulta\",\n  \"senha\": \"senha-errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Senha errada 2 de 5 → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código LOGIN_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LOGIN_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.consulta\",\n  \"senha\": \"senha-errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Senha errada 3 de 5 → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código LOGIN_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LOGIN_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.consulta\",\n  \"senha\": \"senha-errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Senha errada 4 de 5 → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código LOGIN_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LOGIN_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.consulta\",\n  \"senha\": \"senha-errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Senha errada 5 de 5 → 423 (bloqueado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 423\", () => pm.response.to.have.status(423));",
+                  "pm.test(\"Código USUARIO_BLOQUEADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"USUARIO_BLOQUEADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.consulta\",\n  \"senha\": \"senha-errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bloqueado não entra nem com a senha certa → 423",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 423\", () => pm.response.to.have.status(423));",
+                  "pm.test(\"Código USUARIO_BLOQUEADO\", () => pm.expect(pm.response.json().codigo).to.eql(\"USUARIO_BLOQUEADO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.consulta\",\n  \"senha\": \"{{consultaSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Administrador: registro, exclusão e limpeza",
+      "description": "Consulta o registro de ações, exclui a tarefa de teste e desativa os usuários de teste.",
+      "item": [
+        {
+          "name": "Login do Administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code !== 200) { (pm.execution && pm.execution.setNextRequest ? pm.execution.setNextRequest(null) : postman.setNextRequest(null)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"senha\": \"{{adminSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Desativar técnico com tarefa em aberto → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Código RESPONSAVEL_COM_TAREFAS\", () => pm.expect(pm.response.json().codigo).to.eql(\"RESPONSAVEL_COM_TAREFAS\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}/desativar"
+          }
+        },
+        {
+          "name": "Desbloquear a consulta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Desbloqueada\", () => pm.expect(pm.response.json().usuario.bloqueado).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{consultaId}}/desbloquear"
+          }
+        },
+        {
+          "name": "Registro de ações",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "    const datas = r.registros.map((x) => new Date(x.criadoEm).getTime());",
+                  "    pm.test(\"Da mais recente para a mais antiga\", () => pm.expect(datas.every((d, i) => i === 0 || datas[i - 1] >= d)).to.eql(true));",
+                  "    pm.test(\"A ação mais recente é o desbloqueio\", () => pm.expect(r.registros[0].acao).to.eql(\"USUARIO_DESBLOQUEADO\"));",
+                  "    pm.test(\"Cada item tem data, usuário e descrição\", () => pm.expect(r.registros[0]).to.include.keys(\"criadoEm\", \"usuario\", \"descricao\", \"acaoNome\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registro"
+          }
+        },
+        {
+          "name": "Registro: opções do filtro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"3 categorias\", () => pm.expect(pm.response.json().categorias).to.have.length(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registro/acoes"
+          }
+        },
+        {
+          "name": "Registro da tarefa de teste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const acoes = pm.response.json().registros.map((x) => x.acao);",
+                  "    pm.test(\"Criada, editada, status, descartada e reaberta\", () =>",
+                  "        pm.expect(acoes).to.include.members([\"TAREFA_CRIADA\", \"TAREFA_EDITADA\", \"TAREFA_STATUS\", \"TAREFA_DESCARTADA\", \"TAREFA_REABERTA\"]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registro?alvoTipo=Tarefa&alvoId={{tarefaId}}"
+          }
+        },
+        {
+          "name": "Registro do bloqueio da consulta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bloqueio registrado\", () => pm.expect(pm.response.json().registros).to.not.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registro?acao=USUARIO_BLOQUEADO&usuarioId={{consultaId}}"
+          }
+        },
+        {
+          "name": "Registro com período invertido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registro?de=2026-12-20&ate=2026-12-01"
+          }
+        },
+        {
+          "name": "Excluir tarefa não descartada → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Código TAREFA_NAO_DESCARTADA\", () => pm.expect(pm.response.json().codigo).to.eql(\"TAREFA_NAO_DESCARTADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmacao\": \"{{tarefaNumero}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Descartar a tarefa (para excluir)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/descartar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Limpeza do teste da API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir sem confirmação → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir tarefa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmacao\": \"{{tarefaNumero}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tarefa excluída → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}"
+          }
+        },
+        {
+          "name": "Foto da tarefa excluída → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/fotos/{{fotoId}}"
+          }
+        },
+        {
+          "name": "Desativar o técnico de teste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Desativado\", () => pm.expect(pm.response.json().usuario.ativo).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}/desativar"
+          }
+        },
+        {
+          "name": "Desativar a consulta de teste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Desativada\", () => pm.expect(pm.response.json().usuario.ativo).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/{{consultaId}}/desativar"
+          }
+        },
+        {
+          "name": "Esqueci minha senha (resposta sempre igual)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Mensagem genérica\", () => pm.expect(pm.response.json().mensagem).to.include(\"Se o e-mail estiver cadastrado\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/esqueci-senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nao.existe@teste.invalid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Conferir link de recuperação inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código LINK_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LINK_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/redefinir-senha/validar?token=abc"
+          }
+        },
+        {
+          "name": "Redefinir senha com link inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Código LINK_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LINK_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/redefinir-senha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"novaSenha\": \"Api#Senha1234\",\n  \"confirmacao\": \"Api#Senha1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sair",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Usuário desativado não entra → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Código LOGIN_INVALIDO\", () => pm.expect(pm.response.json().codigo).to.eql(\"LOGIN_INVALIDO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"api.tecnico\",\n  \"senha\": \"{{tecnicoSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "tecnicoId",
+      "value": ""
+    },
+    {
+      "key": "consultaId",
+      "value": ""
+    },
+    {
+      "key": "tecnicoSenhaTemp",
+      "value": ""
+    },
+    {
+      "key": "tecnicoSenha",
+      "value": ""
+    },
+    {
+      "key": "tecnicoSenhaAnterior",
+      "value": ""
+    },
+    {
+      "key": "consultaSenhaTemp",
+      "value": ""
+    },
+    {
+      "key": "consultaSenha",
+      "value": ""
+    },
+    {
+      "key": "ontem",
+      "value": ""
+    },
+    {
+      "key": "tarefaNumero",
+      "value": ""
+    },
+    {
+      "key": "tarefaId",
+      "value": ""
+    },
+    {
+      "key": "etapaId",
+      "value": ""
+    },
+    {
+      "key": "etapaNovaId",
+      "value": ""
+    },
+    {
+      "key": "fotoId",
+      "value": ""
+    }
+  ]
+}

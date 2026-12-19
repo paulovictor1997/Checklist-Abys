@@ -1,0 +1,13 @@
+/* Page area below the fixed navbar. */
+.app-layout__main {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: calc(var(--navbar-height) + 32px) 24px 48px;
+}
+
+@media (max-width: 599px) {
+  .app-layout__main {
+    padding: calc(var(--navbar-height) + 20px) 16px 32px;
+  }
+}

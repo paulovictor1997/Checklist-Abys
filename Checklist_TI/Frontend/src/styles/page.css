@@ -1,0 +1,36 @@
+/* Common shell of the internal pages (each page adds its own file in stage 8). */
+.page__placeholder {
+  padding: 32px 24px;
+  color: var(--color-text-muted);
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* "Criar tarefa": a link that looks like the primary button. */
+.page__action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-target);
+  padding: 0 20px;
+  font-weight: 600;
+  color: var(--color-button-text);
+  text-decoration: none;
+  background-color: var(--color-button-bg);
+  border-radius: var(--radius-small);
+  transition: opacity var(--transition-fast);
+}
+
+.page__action-link:hover {
+  color: var(--color-button-text);
+  opacity: 0.85;
+}
+
+.page__back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-weight: 600;
+}

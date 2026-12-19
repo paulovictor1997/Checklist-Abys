@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checklist TI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+    />
+    <script>
+      // Applies the saved theme before React draws the page, so it doesn't flash.
+      // Login and password pages are always light. Keep in sync with src/contexts/ThemeProvider.jsx.
+      (function () {
+        var theme = 'light';
+        var isPublicPage = /^\/(login|criar-senha|redefinir-senha)(\/|$)/.test(location.pathname);
+        if (!isPublicPage) {
+          try {
+            if (localStorage.getItem('portal-tema') === 'dark') theme = 'dark';
+          } catch (e) {
+            // localStorage unavailable: stay on the light theme.
+          }
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

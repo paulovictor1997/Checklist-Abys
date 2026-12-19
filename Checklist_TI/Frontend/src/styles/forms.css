@@ -1,0 +1,65 @@
+/* Form pattern from the documentation: label above the field, asterisk on
+   required fields, help text below. */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-field__required {
+  color: var(--color-error);
+}
+
+.form-field__input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 10px 12px;
+  font-size: 16px; /* 16px stops phones from zooming in while typing */
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  /* Fields use the secondary text color on the border, so they stand out
+     from the background (the divider color is too faint for a field). */
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-small);
+  transition: border-color var(--transition-fast);
+}
+
+.form-field__input:hover {
+  border-color: var(--color-text);
+}
+
+.form-field__input:focus-visible {
+  border-color: var(--color-link);
+  outline: 2px solid var(--color-link);
+  outline-offset: 0;
+}
+
+.form-field__help {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* Message boxes above a form. */
+.form-error,
+.form-notice {
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  border-left: 3px solid;
+  border-radius: var(--radius-small);
+}
+
+.form-error {
+  color: var(--color-error);
+  background-color: color-mix(in srgb, var(--color-error) 8%, transparent);
+}
+
+.form-notice {
+  color: var(--color-text);
+  border-left-color: var(--color-link);
+  background-color: color-mix(in srgb, var(--color-link) 10%, transparent);
+}

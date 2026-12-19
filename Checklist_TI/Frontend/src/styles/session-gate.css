@@ -1,0 +1,35 @@
+/* "Servidor indisponível" screen, shown when the session check can't reach the backend. */
+.session-gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.session-gate__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 24px;
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+
+.session-gate__icon {
+  font-size: 2.5rem;
+  color: var(--color-error);
+}
+
+.session-gate__title {
+  font-size: 1.35rem;
+}
+
+.session-gate__text {
+  color: var(--color-text-muted);
+}

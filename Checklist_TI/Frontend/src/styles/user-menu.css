@@ -1,0 +1,110 @@
+.user-menu {
+  position: relative;
+}
+
+.user-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-target);
+  padding: 0 12px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.user-menu__trigger:hover,
+.user-menu__trigger[aria-expanded='true'] {
+  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+
+.user-menu__chevron {
+  transition: transform var(--transition-fast);
+}
+
+.user-menu__trigger[aria-expanded='true'] .user-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.user-menu__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 240px;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+}
+
+/* display:flex above would win over the hidden attribute. */
+.user-menu__panel[hidden] {
+  display: none;
+}
+
+.user-menu__header {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.user-menu__role {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.user-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 12px;
+  font-size: 0.95rem;
+  text-align: left;
+  color: var(--color-text);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.user-menu__item:hover {
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+
+.user-menu__item:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.user-menu__error {
+  padding: 8px 12px 4px;
+  font-size: 0.85rem;
+  color: var(--color-error);
+}
+
+/* Phones: the first name hides, the icon and arrow stay (the panel still shows the full name). */
+@media (max-width: 599px) {
+  .user-menu__trigger {
+    padding: 0 8px;
+  }
+
+  .user-menu__name {
+    display: none;
+  }
+}

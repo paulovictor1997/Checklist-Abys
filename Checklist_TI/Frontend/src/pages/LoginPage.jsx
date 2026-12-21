@@ -1,29 +1,48 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { FiCheckSquare } from 'react-icons/fi'
 import { Button } from '../components/Button'
+import { PasswordField } from '../components/PasswordField'
+import { TextField } from '../components/TextField'
 import { useAuth } from '../hooks/useAuth'
+import { useFormFields } from '../hooks/useFormFields'
 import '../styles/auth-card.css'
-import '../styles/forms.css'
 
-// Stage 7: working login, needed to test the protected routes.
-// Stage 8 finishes this page ("Esqueci minha senha", final look).
+const FIELD_IDS = { loginName: 'login', password: 'password' }
+
+// Errors after which the password is cleared, so the next attempt starts from scratch.
+const CLEAR_PASSWORD_ON = ['LOGIN_INVALIDO', 'SENHA_TEMPORARIA_EXPIRADA']
+
 export function LoginPage() {
   const { login, sessionExpired } = useAuth()
-  const [loginName, setLoginName] = useState('')
-  const [password, setPassword] = useState('')
+  const { values, errors, setField, showErrors } = useFormFields(
+    { loginName: '', password: '' },
+    FIELD_IDS,
+  )
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
+
+    const loginName = values.loginName.trim()
+    const fieldErrors = {}
+    if (!loginName) fieldErrors.loginName = 'Informe o seu usuário.'
+    if (!values.password) fieldErrors.password = 'Informe a sua senha.'
+    if (showErrors(fieldErrors)) return
+
     setIsSubmitting(true)
     try {
-      await login(loginName.trim(), password)
+      await login(loginName, values.password)
       // Success: GuestOnlyRoute sends the user on (or to "Criar nova senha").
     } catch (loginError) {
       setError(loginError.message)
       setIsSubmitting(false)
+      if (CLEAR_PASSWORD_ON.includes(loginError.code)) {
+        setField('password', '')
+        document.getElementById(FIELD_IDS.password)?.focus()
+      }
     }
   }
 
@@ -47,41 +66,39 @@ export function LoginPage() {
       )}
 
       <form className="auth-card__form" onSubmit={handleSubmit} noValidate>
-        <div className="form-field">
-          <label htmlFor="login" className="form-field__label">
-            Usuário <span className="form-field__required" aria-hidden="true">*</span>
-          </label>
-          <input
-            id="login"
-            className="form-field__input"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck="false"
-            required
-            value={loginName}
-            onChange={(event) => setLoginName(event.target.value)}
-          />
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="password" className="form-field__label">
-            Senha <span className="form-field__required" aria-hidden="true">*</span>
-          </label>
-          <input
-            id="password"
-            type="password"
-            className="form-field__input"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </div>
+        <TextField
+          id={FIELD_IDS.loginName}
+          label="Usuário"
+          required
+          autoFocus
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck="false"
+          error={errors.loginName}
+          value={values.loginName}
+          onChange={(event) => setField('loginName', event.target.value)}
+        />
+        <PasswordField
+          id={FIELD_IDS.password}
+          label="Senha"
+          required
+          autoComplete="current-password"
+          error={errors.password}
+          value={values.password}
+          onChange={(event) => setField('password', event.target.value)}
+        />
 
         <Button type="submit" loading={isSubmitting} className="auth-card__submit">
           {isSubmitting ? 'Entrando…' : 'Entrar'}
         </Button>
       </form>
+
+      <footer className="auth-card__footer">
+        <Link to="/esqueci-senha" className="auth-card__link">
+          Esqueci minha senha
+        </Link>
+      </footer>
     </section>
   )
 }

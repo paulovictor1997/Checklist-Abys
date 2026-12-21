@@ -9,6 +9,7 @@ import { ADMIN_ONLY, CAN_EDIT_TASKS } from './constants/roles'
 import { ActionLogPage } from './pages/ActionLogPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { CreatePasswordPage } from './pages/CreatePasswordPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { NewTaskPage } from './pages/NewTaskPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -27,10 +28,12 @@ export default function App() {
         <Route element={<PublicLayout />}>
           <Route element={<GuestOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
           </Route>
           <Route element={<PasswordChangeRoute />}>
             <Route path="/criar-senha" element={<CreatePasswordPage />} />
           </Route>
+          {/* Open to anyone with the email link, logged in or not. */}
           <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
         </Route>
 

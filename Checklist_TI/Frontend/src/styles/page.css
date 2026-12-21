@@ -1,4 +1,10 @@
 /* Common shell of the internal pages (each page adds its own file in stage 8). */
+
+/* Pages that are a single form: the title lines up with the centered card. */
+.page--narrow {
+  max-width: 640px;
+  margin: 0 auto;
+}
 .page__placeholder {
   padding: 32px 24px;
   color: var(--color-text-muted);

@@ -16,7 +16,7 @@
       // Login and password pages are always light. Keep in sync with src/contexts/ThemeProvider.jsx.
       (function () {
         var theme = 'light';
-        var isPublicPage = /^\/(login|criar-senha|redefinir-senha)(\/|$)/.test(location.pathname);
+        var isPublicPage = /^\/(login|esqueci-senha|criar-senha|redefinir-senha)(\/|$)/.test(location.pathname);
         if (!isPublicPage) {
           try {
             if (localStorage.getItem('portal-tema') === 'dark') theme = 'dark';

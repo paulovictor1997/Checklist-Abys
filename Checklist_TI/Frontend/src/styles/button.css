@@ -9,6 +9,7 @@
   line-height: 1.2;
   border: 1px solid transparent;
   border-radius: var(--radius-small);
+  text-decoration: none; /* the same classes also style links that act as buttons */
   cursor: pointer;
   transition:
     opacity var(--transition-fast),
@@ -33,6 +34,7 @@
 }
 
 .button--primary:hover:not(:disabled) {
+  color: var(--color-button-text);
   opacity: 0.85;
 }
 
@@ -43,6 +45,7 @@
 }
 
 .button--secondary:hover:not(:disabled) {
+  color: var(--color-text);
   border-color: var(--color-text-muted);
   background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
@@ -55,5 +58,6 @@
 }
 
 .button--danger:hover:not(:disabled) {
+  color: var(--color-error);
   background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
 }

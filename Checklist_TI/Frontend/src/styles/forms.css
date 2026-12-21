@@ -39,14 +39,78 @@
   outline-offset: 0;
 }
 
+.form-field__input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-field__input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.form-field__input[aria-invalid='true']:focus-visible {
+  outline-color: var(--color-error);
+}
+
 .form-field__help {
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
 
+.form-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+.form-field__error svg {
+  flex-shrink: 0;
+  margin-top: 0.2em;
+}
+
+/* Password input with the "Mostrar senha" button inside it, on the right. */
+.form-field__password {
+  position: relative;
+}
+
+.form-field__password .form-field__input {
+  padding-right: calc(var(--touch-target) + 4px);
+}
+
+.form-field__reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: 100%;
+  min-height: var(--touch-target);
+  padding: 0;
+  font-size: 1.1rem;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  cursor: pointer;
+}
+
+.form-field__reveal:hover {
+  color: var(--color-text);
+}
+
+.form-field__reveal:focus-visible {
+  outline-offset: -2px;
+}
+
 /* Message boxes above a form. */
 .form-error,
-.form-notice {
+.form-notice,
+.form-success {
   padding: 10px 12px;
   font-size: 0.95rem;
   border-left: 3px solid;
@@ -62,4 +126,10 @@
   color: var(--color-text);
   border-left-color: var(--color-link);
   background-color: color-mix(in srgb, var(--color-link) 10%, transparent);
+}
+
+.form-success {
+  color: var(--color-text);
+  border-left-color: var(--color-success);
+  background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
 }

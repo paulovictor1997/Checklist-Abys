@@ -21,6 +21,9 @@ export function AuthProvider({ children }) {
   const [status, setStatus] = useState('loading')
   const [session, setSession] = useState(LOGGED_OUT)
   const [sessionExpired, setSessionExpired] = useState(false)
+  // True after "Sair": the next login starts on the tasks page instead of going
+  // back to the page the user left (who logs in next may be someone else).
+  const [loggedOut, setLoggedOut] = useState(false)
   const userRef = useRef(null)
 
   // `data` is the backend answer: { usuario, trocarSenha }.
@@ -75,10 +78,21 @@ export function AuthProvider({ children }) {
     checkSession().then(applySessionCheck)
   }, [applySessionCheck])
 
+  // Re-reads the session without the full-screen loading (which would unmount the page).
+  // Used after a password reset by email, which closes every session of that user:
+  // if this browser was logged in as them, it is logged out now, and that's not an "expiry".
+  const refreshSession = useCallback(async () => {
+    const result = await checkSession()
+    if (result.failed) return
+    setSessionExpired(false)
+    updateSession(result.data)
+  }, [updateSession])
+
   const login = useCallback(
     async (loginName, password) => {
       const data = await api.post('/auth/login', { login: loginName, senha: password })
       setSessionExpired(false)
+      setLoggedOut(false)
       updateSession(data)
       return data
     },
@@ -90,6 +104,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     await api.post('/auth/logout')
     setSessionExpired(false)
+    setLoggedOut(true)
     updateSession(null)
   }, [updateSession])
 
@@ -99,12 +114,14 @@ export function AuthProvider({ children }) {
       user: session.user,
       mustChangePassword: session.mustChangePassword,
       sessionExpired,
+      loggedOut,
       login,
       logout,
       updateSession,
+      refreshSession,
       retry,
     }),
-    [status, session, sessionExpired, login, logout, updateSession, retry],
+    [status, session, sessionExpired, loggedOut, login, logout, updateSession, refreshSession, retry],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -1,18 +1,19 @@
-/* "Nova tarefa" form (the card and sections come from form-card.css). */
+/* Task form ("Nova tarefa" and "Editar detalhes"): the card and sections come from form-card.css. */
 
 /* Team: checkboxes in two columns (one on phones). */
-.new-task__team {
+.task-form__team {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 16px;
 }
 
-.new-task__team .checkbox-field {
+.task-form__team .checkbox-field {
   font-weight: 400;
   overflow-wrap: anywhere;
 }
 
-.new-task__people-error {
+/* "Lista de pessoas indisponível" with its retry button. */
+.task-form__people-error {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -21,7 +22,7 @@
 }
 
 @media (max-width: 599px) {
-  .new-task__team {
+  .task-form__team {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -60,3 +60,14 @@ export const TASK_LIMITS = {
   stepsOnCreate: 50,
   team: 30,
 }
+
+// Photos of an update (backend, LIMITES_FOTOS and TIPOS_ACEITOS).
+export const PHOTO_LIMITS = {
+  perUpdate: 10,
+  maxMegabytes: 10,
+  types: ['image/jpeg', 'image/png', 'image/webp'],
+}
+
+// Most characters of an update text and of a discard reason (backend, LIMITES).
+export const NOTE_MAX_LENGTH = 5000
+export const DISCARD_REASON_MAX_LENGTH = 1000

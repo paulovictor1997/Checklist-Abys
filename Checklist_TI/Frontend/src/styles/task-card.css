@@ -72,24 +72,6 @@
   color: var(--color-text-muted);
 }
 
-.task-card__priority {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px 2px 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-}
-
-.task-card__priority--alta {
-  color: var(--color-text);
-  border-color: var(--color-text-muted);
-}
-
 .task-card__details {
   display: flex;
   flex-wrap: wrap;

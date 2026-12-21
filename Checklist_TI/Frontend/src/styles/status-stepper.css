@@ -1,0 +1,110 @@
+/* "Status em etapas": three steps joined by a line. The current one takes its state
+   color (A fazer: text color, Em andamento: amber, Concluída: green). */
+.status-stepper {
+  --stepper-color: var(--color-text);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-stepper__step {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* The line between one step and the next, behind the markers. */
+.status-stepper__step + .status-stepper__step::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  right: 50%;
+  left: -50%;
+  height: 2px;
+  background-color: var(--color-border);
+}
+
+.status-stepper__step--reached + .status-stepper__step--reached::before {
+  background-color: var(--color-text-muted);
+}
+
+.status-stepper__control {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: var(--touch-target);
+  padding: 0 4px 4px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-small);
+}
+
+button.status-stepper__control {
+  cursor: pointer;
+}
+
+button.status-stepper__control:disabled {
+  cursor: progress;
+}
+
+.status-stepper__marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+button.status-stepper__control:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+button.status-stepper__control:hover:not(:disabled) .status-stepper__marker {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.status-stepper__step--reached .status-stepper__marker {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+.status-stepper__step--em_andamento {
+  --stepper-color: var(--color-in-progress);
+}
+
+.status-stepper__step--concluida {
+  --stepper-color: var(--color-success);
+}
+
+.status-stepper__step--current .status-stepper__control {
+  color: var(--stepper-color);
+}
+
+.status-stepper__step--current .status-stepper__marker {
+  color: var(--color-surface);
+  background-color: var(--stepper-color);
+  border-color: var(--stepper-color);
+}
+
+.status-stepper__label {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}

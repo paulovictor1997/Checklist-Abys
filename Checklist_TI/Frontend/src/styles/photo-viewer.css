@@ -1,0 +1,48 @@
+/* Photo in a large window (PhotoViewer.jsx). */
+.photo-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.photo-viewer__frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  background-color: #0a0c10;
+  border-radius: var(--radius);
+}
+
+.photo-viewer__frame img {
+  max-width: 100%;
+  /* Leaves room for the title, caption and buttons inside the window. */
+  max-height: calc(100dvh - 260px);
+  object-fit: contain;
+}
+
+.photo-viewer__caption {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.photo-viewer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.photo-viewer__open {
+  margin-left: auto;
+}
+
+@media (max-width: 599px) {
+  .photo-viewer__actions > * {
+    flex: 1 1 0;
+  }
+
+  .photo-viewer__open {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}

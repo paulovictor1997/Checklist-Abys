@@ -1,27 +1,9 @@
 import { Link } from 'react-router-dom'
-import { FiAlertTriangle, FiChevronsDown, FiChevronsUp, FiClock, FiMinus } from 'react-icons/fi'
-import { OPEN_STATUSES, PRIORITY, PRIORITY_LABELS } from '../constants/tasks'
+import { FiAlertTriangle, FiClock } from 'react-icons/fi'
+import { OPEN_STATUSES } from '../constants/tasks'
 import { formatDate, formatDay } from '../utils/dates'
+import { PriorityBadge } from './TaskBadges'
 import '../styles/task-card.css'
-
-const PRIORITY_ICONS = {
-  [PRIORITY.HIGH]: FiChevronsUp,
-  [PRIORITY.MEDIUM]: FiMinus,
-  [PRIORITY.LOW]: FiChevronsDown,
-}
-
-function PriorityBadge({ priority }) {
-  const Icon = PRIORITY_ICONS[priority]
-  return (
-    <span className={`task-card__priority task-card__priority--${priority.toLowerCase()}`}>
-      <Icon aria-hidden="true" />
-      <span>
-        <span className="visually-hidden">Prioridade </span>
-        {PRIORITY_LABELS[priority]}
-      </span>
-    </span>
-  )
-}
 
 function Deadline({ task, today }) {
   const isOpen = OPEN_STATUSES.includes(task.status)

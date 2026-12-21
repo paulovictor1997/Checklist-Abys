@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { FiAlertCircle, FiInbox, FiPlus, FiX } from 'react-icons/fi'
 import { Button } from '../components/Button'
 import { Loading } from '../components/Loading'
@@ -8,12 +8,15 @@ import { Pagination } from '../components/Pagination'
 import { TaskCard } from '../components/TaskCard'
 import { TaskFilters } from '../components/TaskFilters'
 import { Tabs } from '../components/Tabs'
+import { Toast } from '../components/Toast'
 import { CAN_EDIT_TASKS } from '../constants/roles'
 import { STATUS, STATUS_TABS, TASKS_PER_PAGE } from '../constants/tasks'
 import { useAuth } from '../hooks/useAuth'
+import { useNotice } from '../hooks/useNotice'
 import { buildTaskQuery, countActiveFilters, useTaskListParams } from '../hooks/useTaskListParams'
 import { api } from '../services/api'
 import { todayInBrasilia } from '../utils/dates'
+import { saveListSearch } from '../utils/list-address'
 import '../styles/page.css'
 import '../styles/tasks-page.css'
 
@@ -31,6 +34,12 @@ export function TasksPage() {
   const activeFilters = countActiveFilters(params)
   const currentTab = STATUS_TABS.find((t) => t.status === params.status)
   const panelRef = useRef(null)
+  const location = useLocation()
+  // e.g. "Tarefa #12 excluída." after deleting a task.
+  const { notice, dismiss: dismissNotice } = useNotice()
+
+  // The task page's "Tarefas" link comes back to the list as it is now.
+  useEffect(() => saveListSearch(location.search), [location.search])
 
   // ── The list (reloaded whenever the address changes) ─────────────────────────
   const query = buildTaskQuery(params, { userId: user.id, perPage: TASKS_PER_PAGE })
@@ -87,7 +96,8 @@ export function TasksPage() {
 
   function changePage(page) {
     update({ pagina: page > 1 ? page : '' })
-    panelRef.current?.scrollIntoView({ block: 'start' })
+    // Back to the top of the list, with the tabs in view (not under the fixed navbar).
+    panelRef.current?.previousElementSibling?.scrollIntoView({ block: 'start' })
   }
 
   const today = todayInBrasilia()
@@ -212,6 +222,8 @@ export function TasksPage() {
 
         {!(error && !loading) && renderList()}
       </Tabs>
+
+      <Toast notice={notice} onDismiss={dismissNotice} />
     </section>
   )
 }

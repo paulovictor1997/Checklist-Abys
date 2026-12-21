@@ -32,3 +32,19 @@ const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
 export function formatDate(isoText) {
   return isoText ? dateFormatter.format(new Date(isoText)) : ''
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+// ISO timestamp -> "21/12/2026 às 14:05" in Brasília time.
+export function formatDateTime(isoText) {
+  if (!isoText) return ''
+  const parts = Object.fromEntries(dateTimeFormatter.formatToParts(new Date(isoText)).map((p) => [p.type, p.value]))
+  return `${parts.day}/${parts.month}/${parts.year} às ${parts.hour}:${parts.minute}`
+}

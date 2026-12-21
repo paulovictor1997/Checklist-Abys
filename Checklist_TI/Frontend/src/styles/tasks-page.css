@@ -5,6 +5,11 @@
   gap: 20px;
 }
 
+/* Page changes scroll to the tabs: leave room for the fixed navbar. */
+.tasks-page .tabs {
+  scroll-margin-top: calc(var(--navbar-height) + 16px);
+}
+
 /* The page header keeps its own bottom margin elsewhere; here the gap does it. */
 .tasks-page .page-header {
   margin-bottom: 4px;
@@ -15,8 +20,6 @@
   flex-direction: column;
   gap: 16px;
   margin-top: -8px;
-  /* Page changes scroll here: leave room for the fixed navbar. */
-  scroll-margin-top: calc(var(--navbar-height) + 16px);
   transition: opacity var(--transition-fast);
 }
 

@@ -1,0 +1,163 @@
+/* Steps on the task page. */
+.task-steps__summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.task-steps__bar {
+  height: 8px;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+  border-radius: 999px;
+}
+
+.task-steps__bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--color-in-progress);
+  border-radius: inherit;
+  transition: width 250ms ease;
+}
+
+.task-steps__bar--complete > span {
+  background-color: var(--color-success);
+}
+
+.task-steps__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-steps__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-target);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.task-steps__item:last-child {
+  border-bottom: 0;
+}
+
+.task-steps__check {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 6px 0;
+}
+
+label.task-steps__check {
+  cursor: pointer;
+}
+
+.task-steps__text {
+  overflow-wrap: anywhere;
+}
+
+.task-steps__item--done .task-steps__text {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.task-steps__spinner,
+.task-steps__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--color-success);
+}
+
+.task-steps__icon {
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.task-steps__item--done .task-steps__icon {
+  border-color: var(--color-success);
+}
+
+.task-steps__tools {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.task-steps__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.task-steps__tool:hover:not(:disabled) {
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.task-steps__tool--remove:hover:not(:disabled) {
+  color: var(--color-error);
+  background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
+}
+
+.task-steps__tool:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.task-steps__item--editing {
+  padding: 8px 0;
+}
+
+.task-steps__edit {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-steps__edit .form-field__input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.task-steps__edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.task-steps__edit .form-field__error {
+  flex-basis: 100%;
+}
+
+.task-steps__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-steps__add .form-field__input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.task-steps__add-error {
+  flex-basis: 100%;
+}

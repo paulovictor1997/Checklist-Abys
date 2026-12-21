@@ -1,0 +1,94 @@
+/* Step list of the task form: number, text field and the up / down / remove buttons. */
+.steps-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.steps-editor__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps-editor__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.steps-editor__number {
+  flex-shrink: 0;
+  min-width: 2ch;
+  font-weight: 600;
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+.steps-editor__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.steps-editor__tools {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.steps-editor__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  font-size: 1.05rem;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.steps-editor__tool:hover:not(:disabled) {
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.steps-editor__tool--remove:hover:not(:disabled) {
+  color: var(--color-error);
+  background-color: color-mix(in srgb, var(--color-error) 10%, transparent);
+}
+
+.steps-editor__tool:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.steps-editor__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+/* Phones: the buttons go under the text, so the field keeps a usable width. */
+@media (max-width: 599px) {
+  .steps-editor__item {
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .steps-editor__input {
+    flex-basis: calc(100% - 2ch - 8px);
+  }
+
+  .steps-editor__tools {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

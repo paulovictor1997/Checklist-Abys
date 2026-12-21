@@ -1,0 +1,27 @@
+/* "Nova tarefa" form (the card and sections come from form-card.css). */
+
+/* Team: checkboxes in two columns (one on phones). */
+.new-task__team {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.new-task__team .checkbox-field {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.new-task__people-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 599px) {
+  .new-task__team {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

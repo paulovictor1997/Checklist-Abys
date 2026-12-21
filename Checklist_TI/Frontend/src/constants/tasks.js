@@ -50,3 +50,13 @@ export function defaultSortFor(status) {
 }
 
 export const TASKS_PER_PAGE = 20
+
+// Same limits as the backend (services/tarefas.js, LIMITES).
+export const TASK_LIMITS = {
+  title: 150,
+  description: 5000,
+  store: 100,
+  step: 300,
+  stepsOnCreate: 50,
+  team: 30,
+}

@@ -1,0 +1,117 @@
+/* Search, sorting and filters of the task list.
+   Computer: filters in three columns. Tablet: two. Phone: one, folded behind "Filtros". */
+.task-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.task-filters__toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.task-filters__search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.task-filters__sort {
+  flex: 0 0 240px;
+}
+
+.task-filters__search-box {
+  position: relative;
+}
+
+.task-filters__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.task-filters__search-input {
+  padding-left: 38px;
+}
+
+/* Only on phones. */
+.task-filters__toggle {
+  display: none;
+}
+
+.task-filters__badge {
+  min-width: 22px;
+  padding: 0 6px;
+  font-size: 0.8rem;
+  line-height: 20px;
+  text-align: center;
+  color: var(--color-button-text);
+  background-color: var(--color-button-bg);
+  border-radius: 999px;
+}
+
+.task-filters__panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.task-filters__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1023px) {
+  .task-filters__panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .task-filters {
+    padding: 12px;
+  }
+
+  .task-filters__toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .task-filters__search {
+    flex-basis: 100%;
+  }
+
+  .task-filters__sort {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .task-filters__toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .task-filters__panel {
+    display: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .task-filters__panel--open {
+    display: grid;
+  }
+}

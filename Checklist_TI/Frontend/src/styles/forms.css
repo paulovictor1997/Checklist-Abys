@@ -52,6 +52,50 @@
   outline-color: var(--color-error);
 }
 
+/* Select: our own arrow, so it looks the same in every browser and theme. */
+.form-field__select {
+  padding-right: 36px;
+  cursor: pointer;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.form-field__select option {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+/* Date fields: the calendar icon follows the theme (color-scheme on <html>). */
+.form-field__input[type='date'] {
+  min-width: 0;
+}
+
+/* Checkbox with the label beside it. */
+.checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch-target);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox-field__input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-button-bg);
+  cursor: pointer;
+}
+
 .form-field__help {
   font-size: 0.85rem;
   color: var(--color-text-muted);

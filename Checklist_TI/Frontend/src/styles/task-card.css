@@ -1,0 +1,184 @@
+/* One task in the list. */
+.task-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.task-card:hover {
+  border-color: var(--color-text-muted);
+}
+
+.task-card:focus-within {
+  border-color: var(--color-link);
+}
+
+/* Late: a stripe in the error color on the left. */
+.task-card--late {
+  border-left: 4px solid var(--color-error);
+  padding-left: 15px;
+}
+
+.task-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-card__title {
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Links of the task area use the amber of the palette. The ::after stretches the
+   link over the whole card, so the card is one big click/tap target. */
+.task-card__link {
+  color: var(--color-link);
+  text-decoration: none;
+  outline: none;
+}
+
+.task-card__link:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
+.task-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.task-card__link:focus-visible::after {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.task-card__number {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.task-card__priority {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px 2px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.task-card__priority--alta {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+.task-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+}
+
+.task-card__detail {
+  min-width: 0;
+}
+
+.task-card__detail dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.task-card__detail dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.task-card__deadline--late {
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.task-card__flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.task-card__flag--late {
+  color: var(--color-error);
+}
+
+.task-card__flag--today {
+  color: var(--color-in-progress);
+}
+
+.task-card__team {
+  padding: 0 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-text-muted);
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: 999px;
+}
+
+.task-card__muted {
+  color: var(--color-text-muted);
+}
+
+.task-card__progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.task-card__bar {
+  flex: 0 1 160px;
+  height: 6px;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+  border-radius: 999px;
+}
+
+.task-card__bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--color-in-progress);
+  border-radius: inherit;
+}
+
+.task-card__bar--complete > span {
+  background-color: var(--color-success);
+}
+
+.task-card__progress-text {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}

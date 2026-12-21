@@ -1,0 +1,92 @@
+/* Tabs with a fixed underline under the active tab that slides on change,
+   and a lighter underline on hover (documentation, "Padrão visual"). */
+.tabs {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabs__list {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  /* Narrow screens: the tabs scroll sideways inside the bar, never the page. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs__tab {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-target);
+  padding: 0 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  outline-offset: -4px;
+  transition: color var(--transition-fast);
+}
+
+.tabs__tab:hover,
+.tabs__tab--active {
+  color: var(--color-text);
+}
+
+/* Hover underline (lighter). The active one is the sliding indicator below. */
+.tabs__tab::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background-color: var(--color-underline);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.tabs__tab:hover:not(.tabs__tab--active)::after {
+  opacity: 0.35;
+}
+
+.tabs__count {
+  min-width: 24px;
+  padding: 0 7px;
+  font-size: 0.8rem;
+  line-height: 20px;
+  text-align: center;
+  color: var(--color-text-muted);
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: 999px;
+}
+
+.tabs__tab--active .tabs__count {
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-underline) 18%, transparent);
+}
+
+.tabs__indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background-color: var(--color-underline);
+  pointer-events: none;
+}
+
+.tabs__indicator[data-ready='true'] {
+  transition:
+    transform 220ms ease,
+    width 220ms ease;
+}

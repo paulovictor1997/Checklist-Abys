@@ -1,0 +1,78 @@
+/* Task list (home page). */
+.tasks-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* The page header keeps its own bottom margin elsewhere; here the gap does it. */
+.tasks-page .page-header {
+  margin-bottom: 4px;
+}
+
+.tasks-page__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: -8px;
+  /* Page changes scroll here: leave room for the fixed navbar. */
+  scroll-margin-top: calc(var(--navbar-height) + 16px);
+  transition: opacity var(--transition-fast);
+}
+
+/* A new request is running: the old list stays, faded, until the new one arrives. */
+.tasks-page__panel--loading .tasks-page__list,
+.tasks-page__panel--loading .pagination {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.tasks-page__summary {
+  min-height: 1.5em;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.tasks-page__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasks-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.tasks-page__empty-icon {
+  font-size: 2rem;
+}
+
+.tasks-page__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tasks-page__error p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.tasks-page__error svg {
+  flex-shrink: 0;
+  margin-top: 0.25em;
+}

@@ -1,0 +1,56 @@
+/* Action log page (Administrador). */
+.action-log-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.action-log-page .page-header {
+  margin-bottom: 4px;
+}
+
+/* Page changes scroll here: leave room for the fixed navbar. */
+.action-log-page__results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: calc(var(--navbar-height) + 16px);
+}
+
+/* A new request is running: the old list stays, faded, until the new one arrives. */
+.action-log-page__results--loading .action-log,
+.action-log-page__results--loading .pagination {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.action-log-page__summary {
+  min-height: 1.5em;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.action-log-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.action-log-page__empty-icon {
+  font-size: 2rem;
+}
+
+.action-log-page__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

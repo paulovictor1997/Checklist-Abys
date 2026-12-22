@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { FiAlertCircle, FiArrowLeft, FiEdit2, FiRotateCcw, FiSearch, FiSlash, FiTrash2 } from 'react-icons/fi'
 import { Button } from '../components/Button'
 import { Loading } from '../components/Loading'
@@ -95,6 +95,8 @@ export function TaskPage() {
 function TaskPageContent({ taskNumber }) {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const logSearch = useLocation().state?.logSearch
+  const fromLog = typeof logSearch === 'string'
   const canEdit = CAN_EDIT_TASKS.includes(user.perfil)
   const isAdmin = user.perfil === ROLES.ADMIN
   const { notice, show: showNotice, dismiss: dismissNotice } = useNotice()
@@ -214,10 +216,11 @@ function TaskPageContent({ taskNumber }) {
   }
 
   // ── Screens ──────────────────────────────────────────────────────────────────
+  // Opened from the action log: the link goes back there, with the same filters.
   const backLink = (
-    <Link to={listAddress()} className="task-page__back">
+    <Link to={fromLog ? `/registro${logSearch}` : listAddress()} className="task-page__back">
       <FiArrowLeft aria-hidden="true" />
-      Tarefas
+      {fromLog ? 'Registro de ações' : 'Tarefas'}
     </Link>
   )
 

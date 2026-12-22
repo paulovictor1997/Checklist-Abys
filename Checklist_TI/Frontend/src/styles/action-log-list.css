@@ -1,0 +1,99 @@
+/* Entries of the action log (ActionLogList.jsx).
+   Computer: one line per entry. Tablet and phone: one card per entry. */
+.action-log {
+  display: grid;
+  gap: 24px;
+}
+
+.action-log__day {
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+}
+
+.action-log__date {
+  margin-left: 4px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.action-log__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.action-log__entry {
+  display: grid;
+  grid-template-columns: 48px 270px minmax(0, 1fr) 190px;
+  align-items: start;
+  gap: 4px 16px;
+  padding: 12px 20px;
+}
+
+.action-log__entry + .action-log__entry {
+  border-top: 1px solid var(--color-border);
+}
+
+.action-log__time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-log__description,
+.action-log__person {
+  overflow-wrap: anywhere;
+}
+
+.action-log__person,
+.action-log__deleted {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.action-log__link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .action-log__list {
+    display: grid;
+    gap: 12px;
+    background: transparent;
+    border: 0;
+  }
+
+  .action-log__entry,
+  .action-log__entry + .action-log__entry {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 16px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .action-log__content,
+  .action-log__person {
+    grid-column: 1 / -1;
+  }
+
+  .action-log__link {
+    min-height: var(--touch-target);
+  }
+}
+
+/* The longest badge doesn't fit a narrow phone on one line. */
+@media (max-width: 599px) {
+  .action-log__badge .badge {
+    flex-shrink: 1;
+    white-space: normal;
+  }
+}

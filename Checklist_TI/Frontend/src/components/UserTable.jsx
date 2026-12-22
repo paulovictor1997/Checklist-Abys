@@ -1,4 +1,5 @@
-import { FiEdit2, FiKey, FiUnlock, FiUserCheck, FiUserX } from 'react-icons/fi'
+import { Link } from 'react-router-dom'
+import { FiEdit2, FiFileText, FiKey, FiUnlock, FiUserCheck, FiUserX } from 'react-icons/fi'
 import { ROLE_LABELS } from '../constants/roles'
 import { SITUATION } from '../constants/users'
 import { formatDateTime } from '../utils/dates'
@@ -52,40 +53,49 @@ export function UserTable({ users, actor, busyId, onEdit, onResetPassword, onUnb
                 )}
               </td>
               <td role="cell" className="user-table__actions-cell">
-                {can.canEdit ? (
-                  <div className="user-table__actions">
+                {!can.canEdit && (
+                  <span className="user-table__locked">Só o administrador principal altera.</span>
+                )}
+                <div className="user-table__actions">
+                  {can.canEdit && (
                     <Button {...action('Editar')} onClick={() => onEdit(user)}>
                       <FiEdit2 aria-hidden="true" />
                       Editar
                     </Button>
-                    {can.canUnblock && (
-                      <Button {...action('Desbloquear')} onClick={() => onUnblock(user)}>
-                        <FiUnlock aria-hidden="true" />
-                        Desbloquear
-                      </Button>
-                    )}
-                    {can.canResetPassword && (
-                      <Button {...action('Redefinir senha de')} onClick={() => onResetPassword(user)}>
-                        <FiKey aria-hidden="true" />
-                        Redefinir senha
-                      </Button>
-                    )}
-                    {can.canDeactivate && (
-                      <Button {...action('Desativar')} variant="danger" onClick={() => onDeactivate(user)}>
-                        <FiUserX aria-hidden="true" />
-                        Desativar
-                      </Button>
-                    )}
-                    {can.canReactivate && (
-                      <Button {...action('Reativar')} onClick={() => onReactivate(user)}>
-                        <FiUserCheck aria-hidden="true" />
-                        Reativar
-                      </Button>
-                    )}
-                  </div>
-                ) : (
-                  <span className="user-table__locked">Só o administrador principal altera.</span>
-                )}
+                  )}
+                  {can.canUnblock && (
+                    <Button {...action('Desbloquear')} onClick={() => onUnblock(user)}>
+                      <FiUnlock aria-hidden="true" />
+                      Desbloquear
+                    </Button>
+                  )}
+                  {can.canResetPassword && (
+                    <Button {...action('Redefinir senha de')} onClick={() => onResetPassword(user)}>
+                      <FiKey aria-hidden="true" />
+                      Redefinir senha
+                    </Button>
+                  )}
+                  {can.canDeactivate && (
+                    <Button {...action('Desativar')} variant="danger" onClick={() => onDeactivate(user)}>
+                      <FiUserX aria-hidden="true" />
+                      Desativar
+                    </Button>
+                  )}
+                  {can.canReactivate && (
+                    <Button {...action('Reativar')} onClick={() => onReactivate(user)}>
+                      <FiUserCheck aria-hidden="true" />
+                      Reativar
+                    </Button>
+                  )}
+                  <Link
+                    to={`/registro?pessoa=${user.id}`}
+                    className="button button--secondary user-table__button"
+                    aria-label={`Ver ações de ${user.nome}`}
+                  >
+                    <FiFileText aria-hidden="true" />
+                    Ver ações
+                  </Link>
+                </div>
               </td>
             </tr>
           )

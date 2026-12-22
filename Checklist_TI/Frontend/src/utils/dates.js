@@ -16,9 +16,34 @@ export function formatDay(day) {
   return day ? day.split('-').reverse().join('/') : ''
 }
 
+const dayFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE })
+
+// ISO timestamp -> its day in Brasília as "YYYY-MM-DD".
+export function dayInBrasilia(isoText) {
+  return dayFormatter.format(new Date(isoText))
+}
+
 // Today in Brasília as "YYYY-MM-DD" (the same rule the backend uses for late tasks).
 export function todayInBrasilia() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date())
+  return dayFormatter.format(new Date())
+}
+
+// addDays("2026-12-21", -1) -> "2026-12-20"
+export function addDays(day, count) {
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + count)
+  return date.toISOString().slice(0, 10)
+}
+
+const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+// ISO timestamp -> "14:05" in Brasília time.
+export function formatTime(isoText) {
+  return timeFormatter.format(new Date(isoText))
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {

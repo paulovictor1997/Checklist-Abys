@@ -11,6 +11,7 @@ import { Tabs } from '../components/Tabs'
 import { Toast } from '../components/Toast'
 import { CAN_EDIT_TASKS } from '../constants/roles'
 import { STATUS, STATUS_TABS, TASKS_PER_PAGE } from '../constants/tasks'
+import { useApiList } from '../hooks/useApiList'
 import { useAuth } from '../hooks/useAuth'
 import { useNotice } from '../hooks/useNotice'
 import { buildTaskQuery, countActiveFilters, useTaskListParams } from '../hooks/useTaskListParams'
@@ -43,26 +44,7 @@ export function TasksPage() {
 
   // ── The list (reloaded whenever the address changes) ─────────────────────────
   const query = buildTaskQuery(params, { userId: user.id, perPage: TASKS_PER_PAGE })
-  const [reloadCount, setReloadCount] = useState(0)
-  const requestKey = `${query}#${reloadCount}`
-  // `key` says which request the data belongs to: while a new one runs, the old
-  // list stays on screen (faded) instead of the page jumping to a spinner.
-  const [result, setResult] = useState({ key: null, data: null, error: null })
-
-  useEffect(() => {
-    const controller = new AbortController()
-    api
-      .get(`/tarefas?${query}`, { signal: controller.signal })
-      .then((data) => setResult({ key: requestKey, data, error: null }))
-      .catch((error) => {
-        if (error.name === 'AbortError') return
-        setResult((previous) => ({ key: requestKey, data: previous.data, error }))
-      })
-    return () => controller.abort()
-  }, [query, requestKey])
-
-  const loading = result.key !== requestKey
-  const { data, error } = result
+  const { data, error, loading, reload } = useApiList(`/tarefas?${query}`)
 
   // ── People for the "Pessoa" filter (loaded once) ───────────────────────────
   const [people, setPeople] = useState(null)
@@ -208,19 +190,19 @@ export function TasksPage() {
           {loading && data ? 'Atualizando…' : summary}
         </p>
 
-        {error && !loading && (
+        {error && (
           <div className="form-error tasks-page__error" role="alert">
             <p>
               <FiAlertCircle aria-hidden="true" />
               {error.status === 0 ? error.message : `Não foi possível carregar as tarefas. ${error.message}`}
             </p>
-            <Button variant="secondary" onClick={() => setReloadCount((n) => n + 1)}>
+            <Button variant="secondary" onClick={reload}>
               Tentar novamente
             </Button>
           </div>
         )}
 
-        {!(error && !loading) && renderList()}
+        {!error && renderList()}
       </Tabs>
 
       <Toast notice={notice} onDismiss={dismissNotice} />

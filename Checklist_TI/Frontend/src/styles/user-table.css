@@ -63,6 +63,11 @@
   margin-top: 4px;
 }
 
+.user-table__locked {
+  display: block;
+  margin-bottom: 8px;
+}
+
 .user-table__actions {
   display: flex;
   flex-wrap: wrap;
@@ -81,6 +86,12 @@
 @media (min-width: 1024px) {
   .user-table__actions-cell {
     width: 424px; /* three buttons on one line */
+  }
+}
+
+@media (min-width: 1240px) {
+  .user-table__actions-cell {
+    width: 536px; /* four buttons on one line */
   }
 }
 

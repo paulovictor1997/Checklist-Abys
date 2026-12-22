@@ -54,3 +54,19 @@
   color: var(--color-error);
   border-color: currentColor;
 }
+
+/* Kind of action in the log (access keeps the neutral color). */
+.action-badge--tarefas {
+  color: var(--color-in-progress);
+  border-color: currentColor;
+}
+
+.action-badge--usuarios {
+  color: var(--color-success);
+  border-color: currentColor;
+}
+
+.action-badge--critical {
+  color: var(--color-error);
+  border-color: currentColor;
+}

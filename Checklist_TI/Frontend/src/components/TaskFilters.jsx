@@ -1,14 +1,11 @@
-import { useCallback, useState } from 'react'
-import { FiFilter, FiX } from 'react-icons/fi'
+import { useCallback } from 'react'
 import { PRIORITY_LABELS, SORT_OPTIONS } from '../constants/tasks'
 import { MY_TASKS } from '../hooks/useTaskListParams'
 import { useDebouncedText } from '../hooks/useDebouncedText'
-import { Button } from './Button'
 import { CheckboxField } from './CheckboxField'
-import { SearchField } from './SearchField'
+import { FilterPanel } from './FilterPanel'
 import { SelectField } from './SelectField'
 import { TextField } from './TextField'
-import '../styles/task-filters.css'
 
 const PRIORITY_OPTIONS = [
   { value: '', label: 'Todas' },
@@ -18,10 +15,8 @@ const PRIORITY_OPTIONS = [
 const SORT_SELECT_OPTIONS = SORT_OPTIONS.map((o) => ({ value: o.slug, label: o.label }))
 
 // Search, sorting and filters of the task list. Every change goes to the address
-// through `update` (see useTaskListParams). On phones the filters fold behind a button.
+// through `update` (see useTaskListParams).
 export function TaskFilters({ params, update, clearFilters, activeCount, people, canBeResponsible }) {
-  const [open, setOpen] = useState(false)
-
   const commitSearch = useCallback((value) => update({ busca: value }), [update])
   const commitStore = useCallback((value) => update({ loja: value }), [update])
   const [search, setSearch, commitSearchNow] = useDebouncedText(params.search, commitSearch)
@@ -43,105 +38,72 @@ export function TaskFilters({ params, update, clearFilters, activeCount, people,
       : undefined
 
   return (
-    <div className="task-filters">
-      <div className="task-filters__toolbar">
-        <form
-          className="task-filters__search"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault()
-            commitSearchNow()
-          }}
-        >
-          <SearchField
-            id="task-search"
-            label="Buscar"
-            placeholder="Título, descrição, loja ou número"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </form>
-
-        <div className="task-filters__sort">
-          <SelectField
-            id="task-sort"
-            label="Ordenar por"
-            options={SORT_SELECT_OPTIONS}
-            value={params.sort}
-            onChange={(event) => update({ ordem: event.target.value })}
-          />
-        </div>
-
-        <Button
-          variant="secondary"
-          className="task-filters__toggle"
-          aria-expanded={open}
-          aria-controls="task-filters-panel"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <FiFilter aria-hidden="true" />
-          Filtros
-          {activeCount > 0 && <span className="task-filters__badge">{activeCount}</span>}
-        </Button>
-      </div>
-
-      <div
-        id="task-filters-panel"
-        className={open ? 'task-filters__panel task-filters__panel--open' : 'task-filters__panel'}
-      >
+    <FilterPanel
+      id="task-filters"
+      search={{
+        id: 'task-search',
+        placeholder: 'Título, descrição, loja ou número',
+        value: search,
+        onChange: (event) => setSearch(event.target.value),
+      }}
+      onSearch={commitSearchNow}
+      sort={
         <SelectField
-          id="filter-person"
-          label="Pessoa"
-          help="Responsável ou membro da equipe."
-          options={personOptions}
-          value={params.person}
-          onChange={(event) => update({ pessoa: event.target.value })}
+          id="task-sort"
+          label="Ordenar por"
+          options={SORT_SELECT_OPTIONS}
+          value={params.sort}
+          onChange={(event) => update({ ordem: event.target.value })}
         />
-        <SelectField
-          id="filter-priority"
-          label="Prioridade"
-          options={PRIORITY_OPTIONS}
-          value={params.priority}
-          onChange={(event) => update({ prioridade: event.target.value })}
+      }
+      footer={
+        <CheckboxField
+          id="filter-late"
+          label="Só atrasadas"
+          checked={params.lateOnly}
+          onChange={(event) => update({ atrasadas: event.target.checked })}
         />
-        <TextField
-          id="filter-store"
-          label="Loja"
-          autoComplete="off"
-          value={store}
-          onChange={(event) => setStore(event.target.value)}
-        />
-        <TextField
-          id="filter-deadline-from"
-          label="Prazo a partir de"
-          type="date"
-          value={params.deadlineFrom}
-          onChange={(event) => update({ prazoDe: event.target.value })}
-        />
-        <TextField
-          id="filter-deadline-to"
-          label="Prazo até"
-          type="date"
-          error={rangeError}
-          value={params.deadlineTo}
-          onChange={(event) => update({ prazoAte: event.target.value })}
-        />
-
-        <div className="task-filters__footer">
-          <CheckboxField
-            id="filter-late"
-            label="Só atrasadas"
-            checked={params.lateOnly}
-            onChange={(event) => update({ atrasadas: event.target.checked })}
-          />
-          {activeCount > 0 && (
-            <Button variant="secondary" onClick={clearFilters}>
-              <FiX aria-hidden="true" />
-              Limpar filtros
-            </Button>
-          )}
-        </div>
-      </div>
-    </div>
+      }
+      activeCount={activeCount}
+      onClear={clearFilters}
+    >
+      <SelectField
+        id="filter-person"
+        label="Pessoa"
+        help="Responsável ou membro da equipe."
+        options={personOptions}
+        value={params.person}
+        onChange={(event) => update({ pessoa: event.target.value })}
+      />
+      <SelectField
+        id="filter-priority"
+        label="Prioridade"
+        options={PRIORITY_OPTIONS}
+        value={params.priority}
+        onChange={(event) => update({ prioridade: event.target.value })}
+      />
+      <TextField
+        id="filter-store"
+        label="Loja"
+        autoComplete="off"
+        value={store}
+        onChange={(event) => setStore(event.target.value)}
+      />
+      <TextField
+        id="filter-deadline-from"
+        label="Prazo a partir de"
+        type="date"
+        value={params.deadlineFrom}
+        onChange={(event) => update({ prazoDe: event.target.value })}
+      />
+      <TextField
+        id="filter-deadline-to"
+        label="Prazo até"
+        type="date"
+        error={rangeError}
+        value={params.deadlineTo}
+        onChange={(event) => update({ prazoAte: event.target.value })}
+      />
+    </FilterPanel>
   )
 }

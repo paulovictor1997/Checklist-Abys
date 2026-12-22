@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { DISCARD_REASON_MAX_LENGTH, STATUS, STATUS_LABELS } from '../constants/tasks'
+import { useDialogSubmit } from '../hooks/useDialogSubmit'
 import { useResponsibles } from '../hooks/useResponsibles'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { FieldsetField } from './FieldsetField'
+import { FormError } from './FormError'
 import { SelectField } from './SelectField'
 import { TextAreaField } from './TextAreaField'
 import { TextField } from './TextField'
@@ -11,55 +13,11 @@ import { TextField } from './TextField'
 // Windows of the task page. Each `onConfirm` returns an error message, or null when
 // it worked (then the page closes the window). While waiting, the window can't be closed.
 
-function useSubmit(onConfirm) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  async function submit(...args) {
-    setBusy(true)
-    setError('')
-    const failure = await onConfirm(...args)
-    // On success the window goes away, so only a failure updates it.
-    if (failure) {
-      setError(failure)
-      setBusy(false)
-    }
-  }
-  return { busy, error, setError, submit }
-}
-
-function FormError({ message }) {
-  if (!message) return null
-  return (
-    <p className="form-error" role="alert">
-      {message}
-    </p>
-  )
-}
-
-// Simple "are you sure?" (e.g. removing a step).
-export function ConfirmDialog({ title, message, confirmLabel, danger = false, onConfirm, onClose }) {
-  const { busy, error, submit } = useSubmit(onConfirm)
-  return (
-    <Dialog title={title} busy={busy} onClose={onClose}>
-      <p className="dialog__text">{message}</p>
-      <FormError message={error} />
-      <div className="dialog__actions">
-        <Button variant="secondary" disabled={busy} onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button variant={danger ? 'danger' : 'primary'} loading={busy} onClick={() => submit()}>
-          {confirmLabel}
-        </Button>
-      </div>
-    </Dialog>
-  )
-}
-
 // Discarding needs a reason (documentation, "Descarte").
 export function DiscardDialog({ task, onConfirm, onClose }) {
   const [reason, setReason] = useState('')
   const [fieldError, setFieldError] = useState('')
-  const { busy, error, submit } = useSubmit(onConfirm)
+  const { busy, error, submit } = useDialogSubmit(onConfirm)
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -115,7 +73,7 @@ export function ReopenDialog({ task, onConfirm, onClose }) {
   const [responsibleId, setResponsibleId] = useState('')
   const [fieldError, setFieldError] = useState('')
   const { people, error: peopleError } = useResponsibles()
-  const { busy, error, submit } = useSubmit(onConfirm)
+  const { busy, error, submit } = useDialogSubmit(onConfirm)
 
   const needsResponsible =
     status !== STATUS.DONE && people !== null && !people.some((p) => p.id === task.responsavel.id)
@@ -186,7 +144,7 @@ export function ReopenDialog({ task, onConfirm, onClose }) {
 // number, as the backend asks, so nothing is deleted by a stray click.
 export function DeleteDialog({ task, photoCount, onConfirm, onClose }) {
   const [typed, setTyped] = useState('')
-  const { busy, error, submit } = useSubmit(onConfirm)
+  const { busy, error, submit } = useDialogSubmit(onConfirm)
   const matches = typed.trim().replace(/^#/, '') === String(task.numero)
 
   function handleSubmit(event) {

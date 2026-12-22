@@ -7,7 +7,16 @@ import '../styles/dialog.css'
 // Render it only while open ({open && <Dialog …/>}). While `busy`, it can't be closed.
 // The field marked with data-autofocus gets the cursor when it opens (otherwise the
 // browser puts it on the first button). onKeyDown hears keys anywhere in the window.
-export function Dialog({ title, onClose, busy = false, size = 'normal', onKeyDown, children }) {
+// dismissible={false}: no "x" and no Esc, only the window's own buttons close it.
+export function Dialog({
+  title,
+  onClose,
+  busy = false,
+  dismissible = true,
+  size = 'normal',
+  onKeyDown,
+  children,
+}) {
   const ref = useRef(null)
   const titleId = useId()
 
@@ -27,7 +36,14 @@ export function Dialog({ title, onClose, busy = false, size = 'normal', onKeyDow
   function handleCancel(event) {
     // Esc: closed by us (through onClose), so React stays in charge of it.
     event.preventDefault()
-    if (!busy) onClose()
+    if (!busy && dismissible) onClose()
+  }
+
+  function handleKeyDown(event) {
+    // Chrome closes the window on a second Esc even if the first was refused (it doesn't
+    // send "cancel" again), so while it can't be closed the key is stopped here.
+    if (event.key === 'Escape' && (busy || !dismissible)) event.preventDefault()
+    onKeyDown?.(event)
   }
 
   return (
@@ -36,15 +52,17 @@ export function Dialog({ title, onClose, busy = false, size = 'normal', onKeyDow
       className={`dialog dialog--${size}`}
       aria-labelledby={titleId}
       onCancel={handleCancel}
-      onKeyDown={onKeyDown}
+      onKeyDown={handleKeyDown}
     >
       <div className="dialog__header">
         <h2 id={titleId} className="dialog__title">
           {title}
         </h2>
-        <button type="button" className="dialog__close" aria-label="Fechar" disabled={busy} onClick={onClose}>
-          <FiX aria-hidden="true" />
-        </button>
+        {dismissible && (
+          <button type="button" className="dialog__close" aria-label="Fechar" disabled={busy} onClick={onClose}>
+            <FiX aria-hidden="true" />
+          </button>
+        )}
       </div>
       <div className="dialog__body">{children}</div>
     </dialog>

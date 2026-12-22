@@ -1,0 +1,143 @@
+/* List of users (UserTable.jsx). Computer: table. Tablet and phone: one card per user. */
+.user-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.user-table th,
+.user-table td {
+  padding: 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.user-table th {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.user-table td {
+  border-top: 1px solid var(--color-border);
+}
+
+.user-table th:first-child,
+.user-table td:first-child {
+  padding-left: 20px;
+}
+
+.user-table__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.user-table__tag {
+  padding: 0 8px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.user-table__detail,
+.user-table__expiry,
+.user-table__locked {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.user-table__detail {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.user-table__expiry {
+  display: block;
+  margin-top: 4px;
+}
+
+.user-table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.user-table__button {
+  padding: 0 12px;
+  font-size: 0.9rem;
+}
+
+.user-table__button svg {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .user-table__actions-cell {
+    width: 424px; /* three buttons on one line */
+  }
+}
+
+@media (max-width: 1023px) {
+  .user-table,
+  .user-table tbody {
+    display: grid;
+    gap: 12px;
+    background: transparent;
+    border: 0;
+  }
+
+  /* The cards explain themselves; screen readers still get the column names. */
+  .user-table__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .user-table__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding: 16px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .user-table .user-table__row td {
+    padding: 0;
+    border: 0;
+  }
+
+  .user-table__role {
+    font-weight: 600;
+  }
+
+  .user-table .user-table__role {
+    text-align: right;
+  }
+
+  .user-table__situation,
+  .user-table__actions-cell {
+    grid-column: 1 / -1;
+  }
+
+  .user-table__actions-cell {
+    margin-top: 4px;
+  }
+}
+
+/* Phones: the buttons share the width, two per line. */
+@media (max-width: 599px) {
+  .user-table__button {
+    flex: 1 1 calc(50% - 4px);
+  }
+}

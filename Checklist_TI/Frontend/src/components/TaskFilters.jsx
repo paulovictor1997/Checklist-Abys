@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react'
-import { FiFilter, FiSearch, FiX } from 'react-icons/fi'
+import { FiFilter, FiX } from 'react-icons/fi'
 import { PRIORITY_LABELS, SORT_OPTIONS } from '../constants/tasks'
 import { MY_TASKS } from '../hooks/useTaskListParams'
 import { useDebouncedText } from '../hooks/useDebouncedText'
 import { Button } from './Button'
 import { CheckboxField } from './CheckboxField'
-import { FormField } from './FormField'
+import { SearchField } from './SearchField'
 import { SelectField } from './SelectField'
 import { TextField } from './TextField'
 import '../styles/task-filters.css'
@@ -53,24 +53,13 @@ export function TaskFilters({ params, update, clearFilters, activeCount, people,
             commitSearchNow()
           }}
         >
-          <FormField id="task-search" label="Buscar">
-            {(fieldProps) => (
-              <div className="task-filters__search-box">
-                <FiSearch aria-hidden="true" className="task-filters__search-icon" />
-                <input
-                  id="task-search"
-                  type="search"
-                  className="form-field__input task-filters__search-input"
-                  placeholder="Título, descrição, loja ou número"
-                  autoComplete="off"
-                  enterKeyHint="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  {...fieldProps}
-                />
-              </div>
-            )}
-          </FormField>
+          <SearchField
+            id="task-search"
+            label="Buscar"
+            placeholder="Título, descrição, loja ou número"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
         </form>
 
         <div className="task-filters__sort">

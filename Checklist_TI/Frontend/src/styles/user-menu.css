@@ -22,6 +22,13 @@
   background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 
+.user-menu__name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .user-menu__chevron {
   transition: transform var(--transition-fast);
 }
@@ -106,5 +113,12 @@
 
   .user-menu__name {
     display: none;
+  }
+
+  /* The button isn't at the edge: the panel follows the screen, not the button. */
+  .user-menu__panel {
+    position: fixed;
+    top: calc(var(--navbar-height) + 4px);
+    right: 16px;
   }
 }

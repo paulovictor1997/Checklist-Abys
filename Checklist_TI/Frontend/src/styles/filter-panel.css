@@ -72,7 +72,7 @@
 
   .filter-panel__toolbar {
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 12px 8px;
   }
 
   .filter-panel__search {
@@ -82,6 +82,15 @@
   .filter-panel__sort {
     flex: 1 1 0;
     min-width: 0;
+  }
+
+  .filter-panel .filter-panel__toggle {
+    padding: 0 10px;
+  }
+
+  /* So "Prazo mais próximo" fits beside the button. */
+  .filter-panel__sort .form-field__select {
+    padding-left: 8px;
   }
 
   .filter-panel__toggle {

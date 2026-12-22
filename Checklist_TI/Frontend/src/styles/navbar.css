@@ -39,16 +39,24 @@
   color: var(--color-link);
 }
 
-/* Menu on the left. On narrow screens it scrolls inside itself until
-   stage 9 turns it into a menu button. */
+.navbar__start {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 100%;
+}
+
+/* Only on phones and small tablets. */
+.navbar__toggle {
+  display: none;
+}
+
+/* Menu on the left. */
 .navbar__menu {
   display: flex;
   align-items: stretch;
   gap: 4px;
   height: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .navbar__link {
@@ -109,14 +117,8 @@
   margin-left: auto;
 }
 
-/* Phones until stage 9 brings the menu button: brand shows only its icon
-   and the links scroll inside the menu, so nothing leaves the screen. */
-@media (max-width: 599px) {
-  .navbar__inner {
-    gap: 12px;
-    padding: 0 12px;
-  }
-
+/* Tablets: without the brand text, the three links fit. */
+@media (min-width: 768px) and (max-width: 899px) {
   .navbar__brand-text {
     position: absolute;
     width: 1px;
@@ -126,16 +128,102 @@
     white-space: nowrap;
   }
 
-  .navbar__link {
-    padding: 0 8px;
+  .navbar__start {
+    gap: 12px;
+  }
+}
+
+/* Phones and small tablets: the links drop from the menu button. */
+@media (max-width: 767px) {
+  .navbar__start {
+    gap: 8px;
   }
 
+  .navbar__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    margin-left: -10px; /* the icon lines up with the page, not the button's edge */
+    font-size: 1.4rem;
+    color: var(--color-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-small);
+    cursor: pointer;
+  }
+
+  .navbar__toggle:hover,
+  .navbar__toggle[aria-expanded='true'] {
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+  }
+
+  .navbar__menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    height: auto;
+    padding: 8px;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .navbar__menu--open {
+    display: flex;
+  }
+
+  .navbar__link {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: var(--radius-small);
+  }
+
+  .navbar__link:hover,
+  .navbar__link--active {
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+  }
+
+  /* In the list, the mark of the active page is a bar on the left. */
   .navbar__link::after {
-    right: 8px;
-    left: 8px;
+    top: 10px;
+    right: auto;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    height: auto;
+    border-radius: 3px;
+  }
+
+  .navbar__link:hover:not(.navbar__link--active)::after {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .navbar__inner {
+    gap: 8px;
+    padding: 0 16px;
   }
 
   .navbar__actions {
     gap: 4px;
+  }
+}
+
+/* Narrow phones: only the brand icon fits beside the buttons. */
+@media (max-width: 479px) {
+  .navbar__brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

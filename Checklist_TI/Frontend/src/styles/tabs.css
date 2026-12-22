@@ -8,7 +8,7 @@
   position: relative;
   display: flex;
   gap: 4px;
-  /* Narrow screens: the tabs scroll sideways inside the bar, never the page. */
+  /* If they don't fit, the tabs scroll sideways inside the bar, never the page. */
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -76,7 +76,7 @@
 
 .tabs__indicator {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   width: 0;
   height: 3px;
@@ -89,4 +89,20 @@
   transition:
     transform 220ms ease,
     width 220ms ease;
+}
+
+/* Phones and small tablets: two per line, so no status stays hidden off the screen. */
+@media (max-width: 719px) {
+  .tabs__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tabs__tab {
+    justify-content: center;
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 0.95rem;
+    white-space: normal;
+  }
 }

@@ -25,7 +25,8 @@ export function Tabs({ label, tabs, value, onChange, idPrefix, panelRef, panelCl
       const active = list.querySelector('[aria-selected="true"]')
       if (!active) return
       indicator.style.width = `${active.offsetWidth}px`
-      indicator.style.transform = `translateX(${active.offsetLeft}px)`
+      const top = active.offsetTop + active.offsetHeight - indicator.offsetHeight
+      indicator.style.transform = `translate(${active.offsetLeft}px, ${top}px)`
     }
     place()
     // Slide only after the first placement, so it doesn't fly in when the page opens.
@@ -41,7 +42,7 @@ export function Tabs({ label, tabs, value, onChange, idPrefix, panelRef, panelCl
     }
   }, [value, tabs])
 
-  // On narrow screens the tabs scroll sideways: keep the active one in view.
+  // If the tabs don't fit, they scroll sideways: keep the active one in view.
   useLayoutEffect(() => {
     const list = listRef.current
     const active = list?.querySelector('[aria-selected="true"]')

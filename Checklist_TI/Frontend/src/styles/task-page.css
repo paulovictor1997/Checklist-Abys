@@ -155,6 +155,15 @@
   margin: 0;
 }
 
+/* Tablet: the card takes the whole width, so the details go side by side. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .task-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 20px;
+  }
+}
+
 .task-details__item dt {
   font-size: 0.75rem;
   font-weight: 600;

@@ -2,7 +2,7 @@
   "name": "checklist-ti-backend",
   "version": "1.0.0",
   "scripts": {
-    "dev": "node --watch src/server.js",
+    "dev": "nodemon --watch src src/server.js",
     "start": "node src/server.js",
     "admin:senha": "node scripts/senha-principal.js",
     "db:migrate": "prisma migrate dev",
@@ -32,6 +32,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "nodemon": "^3.1.14",
     "prisma": "^7.10.1"
   }
 }

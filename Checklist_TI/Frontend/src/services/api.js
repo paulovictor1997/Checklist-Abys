@@ -18,6 +18,16 @@ export function setSessionListener(listener) {
   sessionListener = listener
 }
 
+// Answered by the proxy in front of the backend (Vite, Nginx) when the backend is down or
+// restarting. These answers don't carry the backend's { erro, codigo }.
+const UNAVAILABLE_STATUSES = [502, 503, 504]
+
+function fallbackMessage(status) {
+  return UNAVAILABLE_STATUSES.includes(status)
+    ? 'O servidor está indisponível no momento. Aguarde alguns segundos e tente novamente.'
+    : 'Erro inesperado. Tente novamente.'
+}
+
 async function request(method, path, { body, signal } = {}) {
   const options = {
     method,
@@ -51,7 +61,7 @@ async function request(method, path, { body, signal } = {}) {
     const code = data?.codigo ?? 'UNEXPECTED_ERROR'
     if (code === 'NAO_AUTENTICADO') sessionListener?.onSessionExpired()
     if (code === 'TROCA_DE_SENHA_OBRIGATORIA') sessionListener?.onPasswordChangeRequired()
-    throw new ApiError(response.status, data?.erro ?? 'Erro inesperado. Tente novamente.', code)
+    throw new ApiError(response.status, data?.erro ?? fallbackMessage(response.status), code)
   }
   return data
 }

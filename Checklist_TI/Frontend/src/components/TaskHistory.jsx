@@ -5,8 +5,6 @@ import {
   FiMessageSquare,
   FiPlusCircle,
   FiRefreshCw,
-  FiRotateCcw,
-  FiSlash,
 } from 'react-icons/fi'
 import { formatDateTime } from '../utils/dates'
 import { PhotoViewer } from './PhotoViewer'
@@ -19,8 +17,6 @@ const KINDS = {
   STATUS: { icon: FiRefreshCw, label: 'Status' },
   ETAPA: { icon: FiCheckSquare, label: 'Etapas' },
   EDICAO: { icon: FiEdit2, label: 'Edição' },
-  DESCARTE: { icon: FiSlash, label: 'Descarte' },
-  REABERTURA: { icon: FiRotateCcw, label: 'Reabertura' },
 }
 
 // History of the task, newest first: who did what and when, with the photos.

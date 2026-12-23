@@ -1,6 +1,6 @@
 // Checklist TI - modelo de dados do MVP (documentação v1.1, seção "Modelo de dados").
 // Ajustes em relação ao esboço da documentação:
-//   - TipoAtualizacao ganhou EDICAO e REABERTURA (edições e reaberturas entram no histórico).
+//   - TipoAtualizacao ganhou EDICAO (edições entram no histórico).
 //   - RegistroAcao ganhou descricao e alvo (alvoTipo/alvoId) sem chave estrangeira,
 //     para o registro continuar existindo depois que a tarefa for excluída.
 //   - Tabela Session declarada aqui para o `prisma migrate dev` não tratá-la como
@@ -9,6 +9,7 @@
 //   - Quem enviou cada foto é o autor da atualização a que ela pertence. Foto ganhou "ordem".
 //   - TarefaEquipe (decisão de 17/12/2026): além do responsável principal, a tarefa pode ter
 //     uma equipe com outras pessoas envolvidas (ex.: montagem de loja).
+//   - Descarte removido (decisão de 23/12/2026): a tarefa é excluída direto, pelo Administrador.
 
 generator client {
   provider = "prisma-client-js"
@@ -28,7 +29,6 @@ enum Status {
   A_FAZER
   EM_ANDAMENTO
   CONCLUIDA
-  DESCARTADA
 }
 
 enum Prioridade {
@@ -43,8 +43,6 @@ enum TipoAtualizacao {
   STATUS
   ETAPA
   EDICAO
-  DESCARTE
-  REABERTURA
 }
 
 model Usuario {
@@ -79,7 +77,6 @@ model Tarefa {
   prazo          DateTime   @db.Date
   loja           String?
   status         Status     @default(A_FAZER)
-  motivoDescarte String?
   responsavelId  String
   responsavel    Usuario    @relation("Responsavel", fields: [responsavelId], references: [id])
   criadoPorId    String

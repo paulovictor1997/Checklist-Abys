@@ -915,7 +915,7 @@
     },
     {
       "name": "3. Tarefas, etapas e fotos (Técnico)",
-      "description": "Ciclo completo de uma tarefa: criar, listar, editar, status, etapas, atualizações com foto, descartar e reabrir.",
+      "description": "Ciclo completo de uma tarefa: criar, listar, editar, status, etapas e atualizações com foto.",
       "item": [
         {
           "name": "Responsáveis possíveis",
@@ -1504,141 +1504,6 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"confirmacao\": \"{{tarefaNumero}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Descartar sem motivo → 400",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/descartar",
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Descartar tarefa",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Descartada\", () => pm.expect(pm.response.json().tarefa.status).to.eql(\"DESCARTADA\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/descartar",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"motivo\": \"Teste da API\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Editar tarefa descartada → 409",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"Código TAREFA_DESCARTADA\", () => pm.expect(pm.response.json().codigo).to.eql(\"TAREFA_DESCARTADA\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Não pode\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Reabrir tarefa",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Reaberta em A fazer\", () => pm.expect(pm.response.json().tarefa.status).to.eql(\"A_FAZER\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/reabrir",
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2268,8 +2133,8 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "const acoes = pm.response.json().registros.map((x) => x.acao);",
-                  "    pm.test(\"Criada, editada, status, descartada e reaberta\", () =>",
-                  "        pm.expect(acoes).to.include.members([\"TAREFA_CRIADA\", \"TAREFA_EDITADA\", \"TAREFA_STATUS\", \"TAREFA_DESCARTADA\", \"TAREFA_REABERTA\"]));"
+                  "    pm.test(\"Criada, editada e status\", () =>",
+                  "        pm.expect(acoes).to.include.members([\"TAREFA_CRIADA\", \"TAREFA_EDITADA\", \"TAREFA_STATUS\"]));"
                 ]
               }
             }
@@ -2317,73 +2182,6 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/registro?de=2026-12-20&ate=2026-12-01"
-          }
-        },
-        {
-          "name": "Excluir tarefa não descartada → 409",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"Código TAREFA_NAO_DESCARTADA\", () => pm.expect(pm.response.json().codigo).to.eql(\"TAREFA_NAO_DESCARTADA\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"confirmacao\": \"{{tarefaNumero}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Descartar a tarefa (para excluir)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/tarefas/{{tarefaNumero}}/descartar",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"motivo\": \"Limpeza do teste da API\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
           }
         },
         {

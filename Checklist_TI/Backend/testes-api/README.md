@@ -1,6 +1,6 @@
 # Testes da API (etapa 6)
 
-Coleção do Postman que testa todas as rotas da API do Checklist TI: 93 requisições e 168 verificações.
+Coleção do Postman que testa todas as rotas da API do Checklist TI: 87 requisições e 158 verificações.
 
 | Arquivo | Para que serve |
 |---|---|
@@ -14,7 +14,7 @@ Coleção do Postman que testa todas as rotas da API do Checklist TI: 93 requisi
 0. **Preparação e login**: recusas sem login, login inválido e login do Administrador.
 1. **Usuários**: prepara os usuários de teste `api.tecnico` e `api.consulta`, testa cadastro, edição, perfil e as regras do Administrador.
 2. **Técnico**: senha temporária, senha definitiva e "Alterar minha senha".
-3. **Tarefas**: criar, buscar, filtrar, editar, status, etapas, atualizações com foto, descartar e reabrir.
+3. **Tarefas**: criar, buscar, filtrar, editar, status, etapas e atualizações com foto.
 4. **Consulta**: só leitura (as alterações dão 403) e bloqueio após 5 senhas erradas.
 5. **Administrador**: registro de ações, exclusão da tarefa (e da foto), desbloqueio, desativação e recuperação de senha.
 
@@ -36,7 +36,7 @@ npx newman@6 run Checklist-TI.postman_collection.json -e Checklist-TI-local.post
 - No `Read-Host`, o texto entre aspas é só a pergunta exibida: **não troque pela senha**. A senha é digitada
   depois, quando o terminal pedir (aparecem só asteriscos). Assim ela não fica no histórico do terminal.
 - Na primeira vez o npx pergunta se pode baixar o newman: responda `y`.
-- Resultado esperado, na tabela do final: `requests 93` e `assertions 168`, com `0` na coluna `failed`.
+- Resultado esperado, na tabela do final: `requests 87` e `assertions 158`, com `0` na coluna `failed`.
 - Ao terminar, feche esse terminal (apaga a variável `$s` com a senha).
 
 ## Como rodar no Postman

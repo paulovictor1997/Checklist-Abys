@@ -6,7 +6,6 @@ import {
   FiCircle,
   FiMinus,
   FiPlayCircle,
-  FiSlash,
 } from 'react-icons/fi'
 import { PRIORITY, PRIORITY_LABELS, STATUS, STATUS_LABELS } from '../constants/tasks'
 import '../styles/badges.css'
@@ -21,7 +20,6 @@ const STATUS_ICONS = {
   [STATUS.TODO]: FiCircle,
   [STATUS.IN_PROGRESS]: FiPlayCircle,
   [STATUS.DONE]: FiCheckCircle,
-  [STATUS.DISCARDED]: FiSlash,
 }
 
 // "Alta / Média / Baixa" with an arrow icon. Screen readers hear "Prioridade Alta".

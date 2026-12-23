@@ -57,7 +57,7 @@
   background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 
-/* Delete and discard: error color on border and text, no fill (documentation). */
+/* Delete: error color on border and text, no fill (documentation). */
 .button--danger {
   color: var(--color-error);
   background-color: transparent;

@@ -8,13 +8,12 @@ export const STATUS_NOME = {
   A_FAZER: "A fazer",
   EM_ANDAMENTO: "Em andamento",
   CONCLUIDA: "Concluída",
-  DESCARTADA: "Descartada",
 };
 export const PRIORIDADE_NOME = { ALTA: "Alta", MEDIA: "Média", BAIXA: "Baixa" };
 
 // Status em que a tarefa está "em aberto" (e pode ficar atrasada).
 export const STATUS_ABERTOS = ["A_FAZER", "EM_ANDAMENTO"];
-// Status que se escolhe na linha do tempo da tarefa (descartar tem rota própria).
+// Status que se escolhe na linha do tempo da tarefa.
 export const STATUS_DE_FLUXO = ["A_FAZER", "EM_ANDAMENTO", "CONCLUIDA"];
 
 const LIMITES = {
@@ -23,7 +22,6 @@ const LIMITES = {
   loja: 100,
   etapa: 300,
   nota: 5000,
-  motivo: 1000,
   etapasNaCriacao: 50,
   equipe: 30,
 };
@@ -41,7 +39,6 @@ export const validar = {
   descricao: (v) => textoObrigatorio(v, "a descrição", LIMITES.descricao),
   etapa: (v) => textoObrigatorio(v, "o texto da etapa", LIMITES.etapa),
   nota: (v) => textoObrigatorio(v, "o texto da atualização", LIMITES.nota),
-  motivo: (v) => textoObrigatorio(v, "o motivo do descarte", LIMITES.motivo),
   prazo: (v) => lerDia(v, "o prazo"),
   prioridade(v) {
     if (!PRIORIDADE_NOME[v]) throw dadosInvalidos("Prioridade inválida. Use ALTA, MEDIA ou BAIXA.");
@@ -104,7 +101,7 @@ export async function validarEquipe(ids, { responsavelId, atuais = [] }, cliente
   return unicos;
 }
 
-// Ao reabrir ou voltar uma tarefa para um status em aberto, o responsável atual
+// Ao voltar uma tarefa para um status em aberto, o responsável atual
 // precisa continuar válido (ele pode ter sido desativado depois).
 export function responsavelAindaValido(responsavel) {
   return responsavel.ativo && ["ADMIN", "TECNICO"].includes(responsavel.perfil);
@@ -159,12 +156,6 @@ export async function buscarTarefa(numeroTexto, include = INCLUDE_DETALHE, clien
   return tarefa;
 }
 
-export function exigirNaoDescartada(tarefa) {
-  if (tarefa.status === "DESCARTADA") {
-    throw new ErroHttp(409, "Esta tarefa está descartada. Reabra a tarefa para alterá-la.", "TAREFA_DESCARTADA");
-  }
-}
-
 // ── Histórico ────────────────────────────────────────────────────────────────
 // Grava uma entrada no histórico e atualiza a data de "última atividade" da tarefa.
 // O histórico não tem rota de edição nem de exclusão: só some se a tarefa for excluída.
@@ -209,7 +200,6 @@ export function formatarTarefaDetalhe(tarefa) {
   return {
     ...formatarTarefaLista(tarefa),
     descricao: tarefa.descricao,
-    motivoDescarte: tarefa.motivoDescarte,
     criadoPor: tarefa.criadoPor,
     etapas: tarefa.etapas.map(({ id, texto, concluida, ordem }) => ({ id, texto, concluida, ordem })),
     historico: tarefa.atualizacoes.map((a) => ({

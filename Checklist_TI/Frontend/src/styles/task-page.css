@@ -205,40 +205,6 @@
   color: var(--color-in-progress);
 }
 
-/* ── Discarded ──────────────────────────────────────────────────────────────── */
-.task-page__discarded {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  padding: 16px 20px;
-  background-color: color-mix(in srgb, var(--color-error) 6%, var(--color-surface));
-  border: 1px solid var(--color-border);
-  border-left: 4px solid var(--color-error);
-  border-radius: var(--radius);
-}
-
-.task-page__discarded-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  color: var(--color-error);
-}
-
-.task-page__discarded-reason {
-  margin-top: 4px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.task-page__discarded-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 /* ── Not found / failure ────────────────────────────────────────────────────── */
 .task-page__problem {
   display: flex;
@@ -275,14 +241,9 @@
     width: 100%;
   }
 
-  .task-page__actions > .button,
-  .task-page__discarded-actions > .button {
+  .task-page__actions > .button {
     flex: 1 1 auto;
     padding: 0 12px;
     white-space: nowrap;
-  }
-
-  .task-page__discarded-actions {
-    width: 100%;
   }
 }

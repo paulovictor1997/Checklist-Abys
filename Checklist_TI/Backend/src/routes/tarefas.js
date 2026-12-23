@@ -1,10 +1,10 @@
-// Tarefas: CRUD, filtros, status, etapas, equipe, atualizações com fotos, descarte e exclusão.
+// Tarefas: CRUD, filtros, status, etapas, equipe, atualizações com fotos e exclusão.
 // Rotas sob /api/tarefas. A tarefa é identificada pelo número (ex.: /api/tarefas/12).
 //
 // Permissões (documentação, "Perfis"):
 //   - Ver tarefas e histórico: todos os perfis.
-//   - Criar, editar, mudar status, etapas, atualizações, descartar e reabrir: Administrador e Técnico.
-//   - Excluir (só tarefa descartada): somente Administrador.
+//   - Criar, editar, mudar status, etapas e atualizações: Administrador e Técnico.
+//   - Excluir: somente Administrador.
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { exigirLogin, exigirPerfil } from "../middlewares/autenticacao.js";
@@ -18,7 +18,6 @@ import {
   STATUS_NOME,
   buscarTarefa,
   erroResponsavelInvalido,
-  exigirNaoDescartada,
   formatarTarefaDetalhe,
   formatarTarefaLista,
   registrarHistorico,
@@ -202,7 +201,6 @@ rotasTarefas.post("/", podeEditar, async (req, res) => {
 // ── Editar detalhes ──────────────────────────────────────────────────────────
 rotasTarefas.patch("/:numero", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, { responsavel: true, equipe: true });
-  exigirNaoDescartada(tarefa);
   const corpo = req.body ?? {};
 
   const dados = {};
@@ -310,11 +308,10 @@ rotasTarefas.patch("/:numero", podeEditar, async (req, res) => {
 // ── Mudar status (A fazer, Em andamento, Concluída; pode voltar) ─────────────
 rotasTarefas.post("/:numero/status", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, { responsavel: true });
-  exigirNaoDescartada(tarefa);
 
   const novo = req.body?.status;
   if (!STATUS_DE_FLUXO.includes(novo)) {
-    throw dadosInvalidos('Status inválido. Use A_FAZER, EM_ANDAMENTO ou CONCLUIDA (para descartar, use "Descartar").');
+    throw dadosInvalidos("Status inválido. Use A_FAZER, EM_ANDAMENTO ou CONCLUIDA.");
   }
   if (novo === tarefa.status) throw dadosInvalidos(`A tarefa já está em "${STATUS_NOME[novo]}".`);
   if (STATUS_ABERTOS.includes(novo) && !responsavelAindaValido(tarefa.responsavel)) {
@@ -344,96 +341,12 @@ rotasTarefas.post("/:numero/status", podeEditar, async (req, res) => {
   await responderDetalhe(res, tarefa.numero);
 });
 
-// ── Descartar (exige motivo) ─────────────────────────────────────────────────
-rotasTarefas.post("/:numero/descartar", podeEditar, async (req, res) => {
-  const tarefa = await buscarTarefa(req.params.numero, null);
-  if (tarefa.status === "DESCARTADA") throw dadosInvalidos("Esta tarefa já está descartada.");
-  const motivo = validar.motivo(req.body?.motivo);
-
-  await prisma.$transaction(async (tx) => {
-    await tx.tarefa.update({ where: { id: tarefa.id }, data: { status: "DESCARTADA", motivoDescarte: motivo } });
-    await registrarHistorico(tx, {
-      tarefaId: tarefa.id,
-      autorId: req.usuario.id,
-      tipo: "DESCARTE",
-      texto: `Tarefa descartada (estava em "${STATUS_NOME[tarefa.status]}"). Motivo: ${motivo}`,
-    });
-    await registrarAcao(
-      {
-        acao: "TAREFA_DESCARTADA",
-        descricao: `Tarefa ${ref(tarefa)} descartada.`,
-        usuarioId: req.usuario.id,
-        alvoTipo: "Tarefa",
-        alvoId: tarefa.id,
-      },
-      tx,
-    );
-  });
-
-  await responderDetalhe(res, tarefa.numero);
-});
-
-// ── Reabrir (volta de Descartadas; padrão: "A fazer") ────────────────────────
-rotasTarefas.post("/:numero/reabrir", podeEditar, async (req, res) => {
-  const tarefa = await buscarTarefa(req.params.numero, { responsavel: true });
-  if (tarefa.status !== "DESCARTADA") throw dadosInvalidos("Só tarefas descartadas podem ser reabertas.");
-
-  const novo = req.body?.status ?? "A_FAZER";
-  if (!STATUS_DE_FLUXO.includes(novo)) throw dadosInvalidos("Status inválido para reabrir a tarefa.");
-
-  // Se o responsável foi desativado enquanto a tarefa estava descartada, é preciso escolher outro.
-  let novoResponsavel = null;
-  if (req.body?.responsavelId && req.body.responsavelId !== tarefa.responsavelId) {
-    novoResponsavel = await validarResponsavel(req.body.responsavelId);
-  } else if (STATUS_ABERTOS.includes(novo) && !responsavelAindaValido(tarefa.responsavel)) {
-    throw erroResponsavelInvalido(tarefa.responsavel.nome);
-  }
-
-  await prisma.$transaction(async (tx) => {
-    await tx.tarefa.update({
-      where: { id: tarefa.id },
-      data: {
-        status: novo,
-        motivoDescarte: null,
-        ...(novoResponsavel ? { responsavelId: novoResponsavel.id } : {}),
-      },
-    });
-    // O novo responsável não fica repetido na equipe.
-    if (novoResponsavel) {
-      await tx.tarefaEquipe.deleteMany({ where: { tarefaId: tarefa.id, usuarioId: novoResponsavel.id } });
-    }
-    await registrarHistorico(tx, {
-      tarefaId: tarefa.id,
-      autorId: req.usuario.id,
-      tipo: "REABERTURA",
-      texto:
-        `Tarefa reaberta em "${STATUS_NOME[novo]}".` +
-        (novoResponsavel ? ` Responsável: ${tarefa.responsavel.nome} → ${novoResponsavel.nome}.` : ""),
-    });
-    await registrarAcao(
-      {
-        acao: "TAREFA_REABERTA",
-        descricao: `Tarefa ${ref(tarefa)} reaberta em "${STATUS_NOME[novo]}".`,
-        usuarioId: req.usuario.id,
-        alvoTipo: "Tarefa",
-        alvoId: tarefa.id,
-      },
-      tx,
-    );
-  });
-
-  await responderDetalhe(res, tarefa.numero);
-});
-
-// ── Excluir definitivamente (só descartada, só Administrador, com confirmação) ─
+// ── Excluir definitivamente (só Administrador, com confirmação) ───────────────
 // O corpo precisa trazer { "confirmacao": <número da tarefa> }, para não excluir por engano.
 // Apaga a tarefa, as etapas, o histórico, as fotos e os arquivos das fotos no disco.
 // O registro de ações guarda quem excluiu e quando.
 rotasTarefas.delete("/:numero", somenteAdmin, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, null);
-  if (tarefa.status !== "DESCARTADA") {
-    throw new ErroHttp(409, "Só tarefas descartadas podem ser excluídas. Descarte a tarefa primeiro.", "TAREFA_NAO_DESCARTADA");
-  }
   if (Number(req.body?.confirmacao) !== tarefa.numero) {
     throw dadosInvalidos(`Para confirmar a exclusão, envie o número da tarefa (${tarefa.numero}) em "confirmacao".`);
   }
@@ -476,7 +389,6 @@ async function buscarEtapa(tarefa, etapaId) {
 
 rotasTarefas.post("/:numero/etapas", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, null);
-  exigirNaoDescartada(tarefa);
   const texto = validar.etapa(req.body?.texto);
 
   await prisma.$transaction(async (tx) => {
@@ -501,7 +413,6 @@ rotasTarefas.post("/:numero/etapas", podeEditar, async (req, res) => {
 // Marcar/desmarcar como concluída e/ou corrigir o texto.
 rotasTarefas.patch("/:numero/etapas/:etapaId", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, null);
-  exigirNaoDescartada(tarefa);
   const etapa = await buscarEtapa(tarefa, req.params.etapaId);
   const corpo = req.body ?? {};
 
@@ -540,7 +451,6 @@ rotasTarefas.patch("/:numero/etapas/:etapaId", podeEditar, async (req, res) => {
 
 rotasTarefas.delete("/:numero/etapas/:etapaId", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, null);
-  exigirNaoDescartada(tarefa);
   const etapa = await buscarEtapa(tarefa, req.params.etapaId);
 
   await prisma.$transaction(async (tx) => {
@@ -562,11 +472,10 @@ rotasTarefas.delete("/:numero/etapas/:etapaId", podeEditar, async (req, res) => 
 //   - multipart/form-data com o campo "texto" e até 10 arquivos no campo "fotos".
 // Com fotos, o texto é opcional (ex.: o técnico só tira a foto pelo celular).
 
-// Confere a tarefa ANTES de receber os arquivos: tarefa inexistente ou descartada é
-// recusada sem o servidor precisar ler as fotos.
+// Confere a tarefa ANTES de receber os arquivos: tarefa inexistente é recusada
+// sem o servidor precisar ler as fotos.
 async function carregarTarefaEditavel(req, _res, next) {
   const tarefa = await buscarTarefa(req.params.numero, null);
-  exigirNaoDescartada(tarefa);
   req.tarefa = tarefa;
   next();
 }

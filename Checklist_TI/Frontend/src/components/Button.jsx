@@ -2,7 +2,7 @@ import { Spinner } from './Spinner'
 import '../styles/button.css'
 
 // Base button of the system.
-// variant: primary (filled) | secondary (outline) | danger (delete and discard: error color, no fill)
+// variant: primary (filled) | secondary (outline) | danger (delete: error color, no fill)
 // loading: shows the waiting indicator and blocks a second click while the request runs.
 export function Button({
   variant = 'primary',

@@ -29,6 +29,7 @@ export const ACOES = {
   TAREFA_CRIADA: { nome: "Tarefa criada", categoria: "TAREFAS" },
   TAREFA_EDITADA: { nome: "Tarefa editada", categoria: "TAREFAS" },
   TAREFA_STATUS: { nome: "Status alterado", categoria: "TAREFAS" },
+  // Descartar e reabrir não existem mais (23/12/2026); ficam aqui para os registros antigos.
   TAREFA_DESCARTADA: { nome: "Tarefa descartada", categoria: "TAREFAS" },
   TAREFA_REABERTA: { nome: "Tarefa reaberta", categoria: "TAREFAS" },
   TAREFA_EXCLUIDA: { nome: "Tarefa excluída", categoria: "TAREFAS" },

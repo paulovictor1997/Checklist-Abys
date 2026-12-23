@@ -4,14 +4,12 @@ export const STATUS = {
   TODO: 'A_FAZER',
   IN_PROGRESS: 'EM_ANDAMENTO',
   DONE: 'CONCLUIDA',
-  DISCARDED: 'DESCARTADA',
 }
 
 export const STATUS_LABELS = {
   [STATUS.TODO]: 'A fazer',
   [STATUS.IN_PROGRESS]: 'Em andamento',
   [STATUS.DONE]: 'Concluída',
-  [STATUS.DISCARDED]: 'Descartada',
 }
 
 // Tabs of the task list, in the order of the documentation. `slug` is what goes
@@ -20,7 +18,6 @@ export const STATUS_TABS = [
   { status: STATUS.TODO, slug: 'a-fazer', label: 'A fazer', empty: 'Nenhuma tarefa a fazer.' },
   { status: STATUS.IN_PROGRESS, slug: 'em-andamento', label: 'Em andamento', empty: 'Nenhuma tarefa em andamento.' },
   { status: STATUS.DONE, slug: 'concluidas', label: 'Concluídas', empty: 'Nenhuma tarefa concluída.' },
-  { status: STATUS.DISCARDED, slug: 'descartadas', label: 'Descartadas', empty: 'Nenhuma tarefa descartada.' },
 ]
 
 // Open tasks are the ones that can be late (documentation, "Tarefa atrasada").
@@ -68,6 +65,5 @@ export const PHOTO_LIMITS = {
   types: ['image/jpeg', 'image/png', 'image/webp'],
 }
 
-// Most characters of an update text and of a discard reason (backend, LIMITES).
+// Most characters of an update text (backend, LIMITES).
 export const NOTE_MAX_LENGTH = 5000
-export const DISCARD_REASON_MAX_LENGTH = 1000

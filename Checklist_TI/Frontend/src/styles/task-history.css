@@ -43,11 +43,6 @@
   border-color: currentColor;
 }
 
-.task-history__entry--descarte .task-history__icon {
-  color: var(--color-error);
-  border-color: currentColor;
-}
-
 .task-history__content {
   display: flex;
   flex: 1 1 auto;

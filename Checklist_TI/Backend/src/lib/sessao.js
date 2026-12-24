@@ -9,6 +9,10 @@ export const NOME_COOKIE = "checklist.sid";
 
 const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 5 });
 
+pool.on("error", (erro) => {
+  console.error(`Conexão com o banco perdida: ${erro.message}`);
+});
+
 const PgStore = connectPgSimple(session);
 
 export const middlewareSessao = session({

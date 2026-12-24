@@ -1,5 +1,3 @@
-/* Search, sorting and filters of a list (FilterPanel.jsx).
-   Computer: filters in three columns. Tablet: two. Phone: one, folded behind "Filtros". */
 .filter-panel {
   display: flex;
   flex-direction: column;
@@ -25,7 +23,6 @@
   flex: 0 0 240px;
 }
 
-/* Only on phones. */
 .filter-panel__toggle {
   display: none;
 }
@@ -88,7 +85,6 @@
     padding: 0 10px;
   }
 
-  /* So "Prazo mais próximo" fits beside the button. */
   .filter-panel__sort .form-field__select {
     padding-left: 8px;
   }

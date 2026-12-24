@@ -22,9 +22,6 @@ function valuesOf(task) {
 
 const sameTeam = (a, b) => a.length === b.length && a.every((id) => b.includes(id))
 
-// "Editar detalhes" on the task page: the same sections as "Nova tarefa", filled in.
-// onSave(payload) returns the request error, or null when it was saved.
-// onCancel(message?) leaves the form (with a message when there was nothing to save).
 export function TaskEditForm({ task, onSave, onCancel }) {
   const { values, errors, setField, showErrors } = useFormFields(valuesOf(task), TASK_FIELD_IDS)
   const { people, error: peopleError, reload: reloadPeople } = useResponsibles()

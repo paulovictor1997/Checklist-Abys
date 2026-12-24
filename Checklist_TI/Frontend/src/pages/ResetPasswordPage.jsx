@@ -12,18 +12,13 @@ import '../styles/auth-card.css'
 
 const FIELD_IDS = { newPassword: 'new-password', confirmation: 'confirm-password' }
 
-// Same check as the backend (64 hex characters): a broken link isn't even sent.
 const TOKEN_PATTERN = /^[0-9a-f]{64}$/
 
-// Page of the recovery email link: /redefinir-senha?token=...
-// First it asks the backend whether the link is still valid, so nobody types a new
-// password only to find out the link had expired.
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') ?? ''
   const hasValidFormat = TOKEN_PATTERN.test(token)
 
-  // Answer of the link check, with the token it refers to: { token, status, message? }.
   const [checkResult, setCheckResult] = useState(null)
   const [checkAttempt, setCheckAttempt] = useState(0)
   const [doneMessage, setDoneMessage] = useState('')
@@ -43,7 +38,6 @@ export function ResetPasswordPage() {
     return () => controller.abort()
   }, [token, hasValidFormat, checkAttempt])
 
-  // checking | form | invalid | failed (server unreachable) | done
   let status
   if (doneMessage) status = 'done'
   else if (!hasValidFormat || linkUsedUp) status = 'invalid'
@@ -67,15 +61,12 @@ export function ResetPasswordPage() {
     return (
       <section className="auth-card">
         <header className="auth-card__header">
-          <FiAlertTriangle
-            aria-hidden="true"
-            className="auth-card__status-icon auth-card__status-icon--error"
-          />
+          <FiAlertTriangle aria-hidden="true" className="auth-card__status-icon auth-card__status-icon--error" />
           <h1 className="auth-card__title">Link inválido</h1>
         </header>
         <p className="auth-card__text" role="alert">
-          Este link é inválido, expirou ou já foi usado. Cada link vale 30 minutos e pode ser
-          usado uma única vez. Peça um novo link.
+          Este link é inválido, expirou ou já foi usado. Cada link vale 30 minutos e pode ser usado uma única vez. Peça
+          um novo link.
         </p>
         <div className="auth-card__actions">
           <Link to="/esqueci-senha" className="auth-card__button-link">
@@ -93,10 +84,7 @@ export function ResetPasswordPage() {
     return (
       <section className="auth-card">
         <header className="auth-card__header">
-          <FiAlertTriangle
-            aria-hidden="true"
-            className="auth-card__status-icon auth-card__status-icon--error"
-          />
+          <FiAlertTriangle aria-hidden="true" className="auth-card__status-icon auth-card__status-icon--error" />
           <h1 className="auth-card__title">Não foi possível conferir o link</h1>
         </header>
         <p className="auth-card__text" role="alert">
@@ -131,21 +119,12 @@ export function ResetPasswordPage() {
     )
   }
 
-  return (
-    <ResetPasswordForm
-      token={token}
-      onDone={setDoneMessage}
-      onLinkInvalid={() => setLinkUsedUp(true)}
-    />
-  )
+  return <ResetPasswordForm token={token} onDone={setDoneMessage} onLinkInvalid={() => setLinkUsedUp(true)} />
 }
 
 function ResetPasswordForm({ token, onDone, onLinkInvalid }) {
   const { refreshSession } = useAuth()
-  const { values, errors, setField, showErrors } = useFormFields(
-    { newPassword: '', confirmation: '' },
-    FIELD_IDS,
-  )
+  const { values, errors, setField, showErrors } = useFormFields({ newPassword: '', confirmation: '' }, FIELD_IDS)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -161,8 +140,6 @@ function ResetPasswordForm({ token, onDone, onLinkInvalid }) {
         novaSenha: values.newPassword,
         confirmacao: values.confirmation,
       })
-      // The backend closed every session of this user. If this browser was one of
-      // them, it has to know before the user clicks "Ir para o login".
       await refreshSession()
       onDone(data.mensagem)
     } catch (requestError) {

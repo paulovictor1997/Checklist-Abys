@@ -14,8 +14,6 @@ const PRIORITY_OPTIONS = [
 
 const SORT_SELECT_OPTIONS = SORT_OPTIONS.map((o) => ({ value: o.slug, label: o.label }))
 
-// Search, sorting and filters of the task list. Every change goes to the address
-// through `update` (see useTaskListParams).
 export function TaskFilters({ params, update, clearFilters, activeCount, people, canBeResponsible }) {
   const commitSearch = useCallback((value) => update({ busca: value }), [update])
   const commitStore = useCallback((value) => update({ loja: value }), [update])
@@ -27,7 +25,6 @@ export function TaskFilters({ params, update, clearFilters, activeCount, people,
     ...(canBeResponsible ? [{ value: MY_TASKS, label: 'Minhas tarefas' }] : []),
     ...(people ?? []).map((p) => ({ value: p.id, label: p.nome })),
   ]
-  // A person from an old link may be inactive now and out of the list: keep the filter visible.
   if (params.person && people && !personOptions.some((o) => o.value === params.person)) {
     personOptions.push({ value: params.person, label: 'Pessoa fora da lista' })
   }

@@ -4,7 +4,6 @@ import { addDays, dayInBrasilia, formatDay, formatTime, todayInBrasilia } from '
 import { ActionBadge } from './ActionBadge'
 import '../styles/action-log-list.css'
 
-// The entries come from the newest to the oldest, so each day is one run of them.
 function groupByDay(entries) {
   const groups = []
   for (const entry of entries) {
@@ -25,24 +24,20 @@ function DayTitle({ day, today }) {
   )
 }
 
-// Link to the task of the entry, or a note when the task doesn't exist anymore.
 function TaskLink({ entry, logSearch }) {
   const { acao, alvo } = entry
   if (alvo?.tipo !== LOG_TARGET_TASK) return null
   if (alvo.existe) {
     return (
-      // The task page uses logSearch to offer the way back to this same list.
       <Link to={`/tarefas/${alvo.numero}`} state={{ logSearch }} className="action-log__link">
         Abrir tarefa #{alvo.numero}
       </Link>
     )
   }
-  // The deletion entry already says it.
   if (acao === TASK_DELETED) return null
   return <span className="action-log__deleted">Tarefa excluída</span>
 }
 
-// Entries of the action log, split by day.
 export function ActionLogList({ entries }) {
   const { search } = useLocation()
   const today = todayInBrasilia()

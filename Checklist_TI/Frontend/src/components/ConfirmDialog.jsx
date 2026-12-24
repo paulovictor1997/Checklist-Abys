@@ -3,7 +3,6 @@ import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { FormError } from './FormError'
 
-// Simple "are you sure?" (e.g. removing a step, deactivating a user).
 export function ConfirmDialog({ title, message, confirmLabel, danger = false, onConfirm, onClose }) {
   const { busy, error, submit } = useDialogSubmit(onConfirm)
   return (

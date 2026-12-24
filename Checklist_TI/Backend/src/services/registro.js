@@ -1,24 +1,17 @@
-// Registro de ações (quem fez o quê e quando).
-// A gravação acontece nas próprias rotas; a consulta fica em routes/registro.js.
-// Nunca incluir senhas ou tokens na descrição.
 import { prisma } from "../lib/prisma.js";
 
-// `cliente` permite gravar dentro de uma transação (prisma.$transaction).
 export function registrarAcao({ acao, descricao, usuarioId, alvoTipo = null, alvoId = null }, cliente = prisma) {
   return cliente.registroAcao.create({
     data: { acao, descricao, usuarioId, alvoTipo, alvoId },
   });
 }
 
-// Categorias, para o filtro da tela de registro.
 export const CATEGORIAS = {
   ACESSO: "Acesso e senhas",
   TAREFAS: "Tarefas",
   USUARIOS: "Usuários",
 };
 
-// Todas as ações gravadas pelo sistema, com o nome exibido na tela.
-// Ao criar uma ação nova em alguma rota, acrescente-a aqui.
 export const ACOES = {
   LOGIN: { nome: "Login", categoria: "ACESSO" },
   SENHA_DEFINITIVA_CRIADA: { nome: "Senha definitiva criada", categoria: "ACESSO" },
@@ -29,7 +22,6 @@ export const ACOES = {
   TAREFA_CRIADA: { nome: "Tarefa criada", categoria: "TAREFAS" },
   TAREFA_EDITADA: { nome: "Tarefa editada", categoria: "TAREFAS" },
   TAREFA_STATUS: { nome: "Status alterado", categoria: "TAREFAS" },
-  // Descartar e reabrir não existem mais (23/12/2026); ficam aqui para os registros antigos.
   TAREFA_DESCARTADA: { nome: "Tarefa descartada", categoria: "TAREFAS" },
   TAREFA_REABERTA: { nome: "Tarefa reaberta", categoria: "TAREFAS" },
   TAREFA_EXCLUIDA: { nome: "Tarefa excluída", categoria: "TAREFAS" },
@@ -48,6 +40,5 @@ export const acoesDaCategoria = (categoria) =>
     .filter(([, a]) => a.categoria === categoria)
     .map(([codigo]) => codigo);
 
-// Código desconhecido (ex.: ação antiga renomeada) aparece com o próprio código.
 export const nomeDaAcao = (codigo) => ACOES[codigo]?.nome ?? codigo;
 export const categoriaDaAcao = (codigo) => ACOES[codigo]?.categoria ?? null;

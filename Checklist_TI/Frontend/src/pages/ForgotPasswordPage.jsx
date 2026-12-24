@@ -9,11 +9,8 @@ import '../styles/auth-card.css'
 
 const FIELD_IDS = { email: 'email' }
 
-// Just enough to catch a typo; the backend decides whether the email exists.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// "Esqueci minha senha": asks for the email and sends the recovery link.
-// The answer is always the same, whether the email exists or not (documentation).
 export function ForgotPasswordPage() {
   const { values, errors, setField, showErrors } = useFormFields({ email: '' }, FIELD_IDS)
   const [error, setError] = useState('')
@@ -52,8 +49,8 @@ export function ForgotPasswordPage() {
           {sentMessage}
         </p>
         <p className="auth-card__text">
-          O link vale 30 minutos e pode ser usado uma única vez. Se ele não chegar, confira a
-          caixa de spam ou procure um administrador.
+          O link vale 30 minutos e pode ser usado uma única vez. Se ele não chegar, confira a caixa de spam ou procure
+          um administrador.
         </p>
         <div className="auth-card__actions">
           <Link to="/login" className="auth-card__button-link">

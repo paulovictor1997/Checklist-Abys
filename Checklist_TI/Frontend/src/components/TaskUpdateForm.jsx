@@ -7,17 +7,13 @@ import '../styles/task-update-form.css'
 
 let lastPhotoKey = 0
 
-// "Registrar andamento": text and/or photos. On phones the photo button offers the
-// camera and the gallery (no `capture` attribute, so the user picks either).
-// onSubmit(text, files) returns an error message, or null when it was saved.
 export function TaskUpdateForm({ disabled, onSubmit }) {
   const [text, setText] = useState('')
-  const [photos, setPhotos] = useState([]) // [{ key, file, url }]
+  const [photos, setPhotos] = useState([])
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const fileInput = useRef(null)
 
-  // Previews use temporary addresses of the browser: free them when they go away.
   const photosRef = useRef(photos)
   useEffect(() => {
     photosRef.current = photos
@@ -124,8 +120,8 @@ export function TaskUpdateForm({ disabled, onSubmit }) {
         </p>
       ) : (
         <p id="update-help" className="form-field__help">
-          Até {PHOTO_LIMITS.perUpdate} fotos (JPEG, PNG ou WebP, até {PHOTO_LIMITS.maxMegabytes} MB cada). Com
-          foto, o texto é opcional.
+          Até {PHOTO_LIMITS.perUpdate} fotos (JPEG, PNG ou WebP, até {PHOTO_LIMITS.maxMegabytes} MB cada). Com foto, o
+          texto é opcional.
         </p>
       )}
 
@@ -141,15 +137,10 @@ export function TaskUpdateForm({ disabled, onSubmit }) {
           aria-hidden="true"
           onChange={(event) => {
             addFiles([...event.target.files])
-            // Lets the same file be chosen again after being removed.
             event.target.value = ''
           }}
         />
-        <Button
-          variant="secondary"
-          disabled={disabled || sending || full}
-          onClick={() => fileInput.current.click()}
-        >
+        <Button variant="secondary" disabled={disabled || sending || full} onClick={() => fileInput.current.click()}>
           <FiCamera aria-hidden="true" />
           {photos.length ? `Fotos (${photos.length})` : 'Adicionar fotos'}
         </Button>

@@ -1,7 +1,5 @@
 import { FormField } from './FormField'
 
-// Select with label, help and error, like TextField.
-// options: [{ value, label }]. Other props (value, onChange, disabled...) go to the <select>.
 export function SelectField({ id, label, required, help, error, options, ...selectProps }) {
   return (
     <FormField id={id} label={label} required={required} help={help} error={error}>

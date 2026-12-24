@@ -27,7 +27,6 @@ function plural(count, one, many) {
   return `${count} ${count === 1 ? one : many}`
 }
 
-// Home page: tasks split by status in tabs, with search, filters, sorting and pages.
 export function TasksPage() {
   const { user } = useAuth()
   const canEdit = CAN_EDIT_TASKS.includes(user.perfil)
@@ -36,17 +35,13 @@ export function TasksPage() {
   const currentTab = STATUS_TABS.find((t) => t.status === params.status)
   const panelRef = useRef(null)
   const location = useLocation()
-  // e.g. "Tarefa #12 excluída." after deleting a task.
   const { notice, dismiss: dismissNotice } = useNotice()
 
-  // The task page's "Tarefas" link comes back to the list as it is now.
   useEffect(() => saveListSearch(location.search), [location.search])
 
-  // ── The list (reloaded whenever the address changes) ─────────────────────────
   const query = buildTaskQuery(params, { userId: user.id, perPage: TASKS_PER_PAGE })
   const { data, error, loading, reload } = useApiList(`/tarefas?${query}`)
 
-  // ── People for the "Pessoa" filter (loaded once) ───────────────────────────
   const [people, setPeople] = useState(null)
   useEffect(() => {
     const controller = new AbortController()
@@ -54,7 +49,6 @@ export function TasksPage() {
       .get('/tarefas/responsaveis', { signal: controller.signal })
       .then((answer) => setPeople(answer.responsaveis))
       .catch((err) => {
-        // Without the list, the filter still offers "Todas" and "Minhas tarefas".
         if (err.name !== 'AbortError') setPeople([])
       })
     return () => controller.abort()
@@ -72,13 +66,11 @@ export function TasksPage() {
 
   function changeTab(status) {
     const tab = STATUS_TABS.find((t) => t.status === status)
-    // The first tab is the default one: it stays out of the address.
     update({ aba: tab === STATUS_TABS[0] ? '' : tab.slug })
   }
 
   function changePage(page) {
     update({ pagina: page > 1 ? page : '' })
-    // Back to the top of the list, with the tabs in view (not under the fixed navbar).
     panelRef.current?.previousElementSibling?.scrollIntoView({ block: 'start' })
   }
 

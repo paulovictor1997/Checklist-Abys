@@ -1,4 +1,3 @@
-/* History of the task: a timeline, newest first. */
 .task-history {
   display: flex;
   flex-direction: column;
@@ -14,7 +13,6 @@
   padding-bottom: 20px;
 }
 
-/* The line that joins the icons. */
 .task-history__entry:not(:last-child)::before {
   content: '';
   position: absolute;

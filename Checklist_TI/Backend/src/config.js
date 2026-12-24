@@ -1,9 +1,7 @@
-// Configuração do backend lida do .env, com validação na inicialização.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "./env.js";
 
-// Pasta do backend (Checklist_TI/Backend), base para caminhos relativos do .env.
 const pastaBackend = fileURLToPath(new URL("..", import.meta.url));
 
 function obrigatoria(nome) {
@@ -26,7 +24,6 @@ export const config = {
   segredoSessao,
   cookieSeguro: process.env.COOKIE_SECURE === "true",
   trustProxy: Number(process.env.TRUST_PROXY) || 0,
-  // Pasta onde as fotos são gravadas (fotos/AAAA/MM/...). Relativo = a partir da pasta do backend.
   pastaFotos: path.resolve(pastaBackend, process.env.FOTOS_DIR || "fotos"),
   smtp: {
     host: process.env.SMTP_HOST || "",

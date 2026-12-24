@@ -46,12 +46,10 @@
   height: 100%;
 }
 
-/* Only on phones and small tablets. */
 .navbar__toggle {
   display: none;
 }
 
-/* Menu on the left. */
 .navbar__menu {
   display: flex;
   align-items: stretch;
@@ -75,7 +73,6 @@
   color: var(--color-text);
 }
 
-/* Underline: solid on the active item, lighter on hover. */
 .navbar__link::after {
   content: '';
   position: absolute;
@@ -108,7 +105,6 @@
   transform: scaleX(1);
 }
 
-/* User menu and theme button on the right. */
 .navbar__actions {
   display: flex;
   flex-shrink: 0;
@@ -117,7 +113,6 @@
   margin-left: auto;
 }
 
-/* Tablets: without the brand text, the three links fit. */
 @media (min-width: 768px) and (max-width: 899px) {
   .navbar__brand-text {
     position: absolute;
@@ -133,7 +128,6 @@
   }
 }
 
-/* Phones and small tablets: the links drop from the menu button. */
 @media (max-width: 767px) {
   .navbar__start {
     gap: 8px;
@@ -146,7 +140,7 @@
     width: var(--touch-target);
     height: var(--touch-target);
     padding: 0;
-    margin-left: -10px; /* the icon lines up with the page, not the button's edge */
+    margin-left: -10px;
     font-size: 1.4rem;
     color: var(--color-text);
     background: transparent;
@@ -189,7 +183,6 @@
     background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 
-  /* In the list, the mark of the active page is a bar on the left. */
   .navbar__link::after {
     top: 10px;
     right: auto;
@@ -216,7 +209,6 @@
   }
 }
 
-/* Narrow phones: only the brand icon fits beside the buttons. */
 @media (max-width: 479px) {
   .navbar__brand-text {
     position: absolute;

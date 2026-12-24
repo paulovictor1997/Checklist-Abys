@@ -1,6 +1,3 @@
-// Registro de ações: consulta, somente Administrador. Rotas sob /api/registro.
-// A lista vem da ação mais recente para a mais antiga, com data, usuário e descrição
-// (documentação, tela "Registro de ações"). Ninguém edita nem apaga o registro pela API.
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { exigirLogin, exigirPerfil } from "../middlewares/autenticacao.js";
@@ -15,7 +12,6 @@ rotasRegistro.use(exigirLogin, exigirPerfil("ADMIN"));
 const TIPOS_DE_ALVO = ["Tarefa", "Usuario"];
 const LIMITE_BUSCA = 100;
 
-// ── Opções do filtro de ação (agrupadas por categoria) ───────────────────────
 rotasRegistro.get("/acoes", (_req, res) => {
   res.json({
     categorias: Object.entries(CATEGORIAS).map(([codigo, nome]) => ({
@@ -26,15 +22,6 @@ rotasRegistro.get("/acoes", (_req, res) => {
   });
 });
 
-// ── Lista ────────────────────────────────────────────────────────────────────
-// Filtros (todos opcionais, combináveis):
-//   usuarioId  quem fez a ação
-//   categoria  ACESSO, TAREFAS ou USUARIOS
-//   acao       código de uma ação (ex.: TAREFA_EXCLUIDA)
-//   alvoTipo + alvoId  ações sobre uma tarefa ou um usuário específico
-//   busca      trecho da descrição
-//   de, ate    dias (AAAA-MM-DD) no horário de Brasília, inclusive
-// Paginação: pagina (padrão 1), porPagina (padrão 50, máximo 100).
 function filtrosDoRegistro(query) {
   const filtros = [];
 
@@ -68,8 +55,6 @@ function filtrosDoRegistro(query) {
   return filtros;
 }
 
-// Dados atuais dos alvos da página: o número da tarefa (para o link) e o nome do usuário.
-// Tarefa excluída não existe mais: volta com existe = false e numero = null.
 async function carregarAlvos(registros) {
   const ids = (tipo) => [...new Set(registros.filter((r) => r.alvoTipo === tipo && r.alvoId).map((r) => r.alvoId))];
   const idsTarefas = ids("Tarefa");
@@ -92,7 +77,8 @@ function formatarAlvo(registro, alvos) {
   if (!registro.alvoTipo) return null;
   const atual = alvos[registro.alvoTipo]?.get(registro.alvoId);
   const alvo = { tipo: registro.alvoTipo, id: registro.alvoId, existe: Boolean(atual) };
-  if (registro.alvoTipo === "Tarefa") Object.assign(alvo, { numero: atual?.numero ?? null, titulo: atual?.titulo ?? null });
+  if (registro.alvoTipo === "Tarefa")
+    Object.assign(alvo, { numero: atual?.numero ?? null, titulo: atual?.titulo ?? null });
   if (registro.alvoTipo === "Usuario") Object.assign(alvo, { nome: atual?.nome ?? null, login: atual?.login ?? null });
   return alvo;
 }
@@ -105,7 +91,6 @@ rotasRegistro.get("/", async (req, res) => {
   const [registros, total] = await Promise.all([
     prisma.registroAcao.findMany({
       where,
-      // Desempate pelo id, para a ordem ser estável entre as páginas.
       orderBy: [{ criadoEm: "desc" }, { id: "desc" }],
       skip: (pagina - 1) * porPagina,
       take: porPagina,

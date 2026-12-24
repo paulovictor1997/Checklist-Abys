@@ -19,7 +19,6 @@ const FIELD_IDS = {
 
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmation: '' }
 
-// "Alterar minha senha", for every logged user (opened from the user menu).
 export function ChangePasswordPage() {
   const { user } = useAuth()
   const { values, errors, setField, showErrors, reset } = useFormFields(EMPTY_FORM, FIELD_IDS)
@@ -52,8 +51,6 @@ export function ChangePasswordPage() {
         novaSenha: values.newPassword,
         confirmacao: values.confirmation,
       })
-      // The fields are cleared: sending the same form again would fail,
-      // because the "current password" typed is no longer the current one.
       reset()
       setIsDone(true)
     } catch (requestError) {
@@ -71,18 +68,14 @@ export function ChangePasswordPage() {
 
   return (
     <section className="page page--narrow">
-      <PageHeader
-        title="Alterar minha senha"
-        description="Troque a senha que você usa para entrar no Checklist TI."
-      />
+      <PageHeader title="Alterar minha senha" description="Troque a senha que você usa para entrar no Checklist TI." />
 
       <form className="form-card" onSubmit={handleSubmit} noValidate>
         {hasMessages && (
           <div className="form-card__messages">
             {isDone && (
               <p className="form-success" role="status">
-                Senha alterada. Se você estava conectado em outro computador, aquela sessão foi
-                encerrada.
+                Senha alterada. Se você estava conectado em outro computador, aquela sessão foi encerrada.
               </p>
             )}
             {error && (
@@ -93,15 +86,7 @@ export function ChangePasswordPage() {
           </div>
         )}
 
-        {/* Lets the browser's password manager update the password of the right user. */}
-        <input
-          type="text"
-          name="username"
-          autoComplete="username"
-          value={user.login}
-          readOnly
-          hidden
-        />
+        <input type="text" name="username" autoComplete="username" value={user.login} readOnly hidden />
 
         <div className="form-card__section">
           <PasswordField

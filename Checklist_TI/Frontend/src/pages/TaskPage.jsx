@@ -83,10 +83,6 @@ function Details({ task }) {
   )
 }
 
-// Task page (/tarefas/:taskNumber): status in steps, description, steps, history with
-// photos and details; editing and deleting.
-// Everyone sees it; Administrador and Técnico change it; only the Administrador deletes.
-// The key starts the page fresh when another task is opened (no edit form or window left open).
 export function TaskPage() {
   const { taskNumber } = useParams()
   return <TaskPageContent key={taskNumber} taskNumber={taskNumber} />
@@ -102,7 +98,6 @@ function TaskPageContent({ taskNumber }) {
   const { notice, show: showNotice, dismiss: dismissNotice } = useNotice()
   const path = `/tarefas/${encodeURIComponent(taskNumber)}`
 
-  // ── Loading the task ─────────────────────────────────────────────────────────
   const [reloadCount, setReloadCount] = useState(0)
   const requestKey = `${taskNumber}#${reloadCount}`
   const [load, setLoad] = useState({ key: null, task: null, error: null })
@@ -118,20 +113,16 @@ function TaskPageContent({ taskNumber }) {
     return () => controller.abort()
   }, [path, requestKey])
 
-  // Another task (or a retry) shows the spinner; a reload after a conflict keeps the page.
   const sameTask = load.task && String(load.task.numero) === taskNumber
   const loading = load.key !== requestKey && !sameTask
   const task = sameTask ? load.task : null
   const reload = () => setReloadCount((n) => n + 1)
   const setTask = (newTask) => setLoad((current) => ({ ...current, task: newTask }))
 
-  // ── Actions ──────────────────────────────────────────────────────────────────
-  const [busy, setBusy] = useState(null) // which change is being saved
-  const [dialog, setDialog] = useState(null) // { type, ... }
+  const [busy, setBusy] = useState(null)
+  const [dialog, setDialog] = useState(null)
   const [editing, setEditing] = useState(false)
 
-  // Runs one change. Every route answers with the whole task, which replaces the one
-  // on screen. Returns the error (or null), for each place to show it its own way.
   async function perform(request, { busyKey = 'action', success } = {}) {
     setBusy(busyKey)
     try {
@@ -141,10 +132,8 @@ function TaskPageContent({ taskNumber }) {
       return null
     } catch (error) {
       if (error.status === 404) {
-        // Deleted by someone else meanwhile.
         setLoad((current) => ({ ...current, task: null, error }))
       } else if (error.status === 409) {
-        // Changed by someone else meanwhile: show the current state.
         reload()
       }
       return error
@@ -172,7 +161,8 @@ function TaskPageContent({ taskNumber }) {
   }
 
   const stepActions = {
-    onToggle: (step) => quick(() => api.patch(`${path}/etapas/${step.id}`, { concluida: !step.concluida }), { busyKey: step.id }),
+    onToggle: (step) =>
+      quick(() => api.patch(`${path}/etapas/${step.id}`, { concluida: !step.concluida }), { busyKey: step.id }),
     onRename: (step, texto) =>
       quick(() => api.patch(`${path}/etapas/${step.id}`, { texto }), { busyKey: step.id, success: 'Etapa renomeada.' }),
     onRemove: (step) => setDialog({ type: 'remove-step', step }),
@@ -195,7 +185,6 @@ function TaskPageContent({ taskNumber }) {
     return error?.message ?? null
   }
 
-  // Dialog helpers: an error stays in the window; success closes it.
   async function confirmIn(request, success) {
     const error = await perform(request, { success })
     if (!error) setDialog(null)
@@ -215,8 +204,6 @@ function TaskPageContent({ taskNumber }) {
     return error
   }
 
-  // ── Screens ──────────────────────────────────────────────────────────────────
-  // Opened from the action log: the link goes back there, with the same filters.
   const backLink = (
     <Link to={fromLog ? `/registro${logSearch}` : listAddress()} className="task-page__back">
       <FiArrowLeft aria-hidden="true" />

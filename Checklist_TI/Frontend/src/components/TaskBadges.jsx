@@ -22,7 +22,6 @@ const STATUS_ICONS = {
   [STATUS.DONE]: FiCheckCircle,
 }
 
-// "Alta / Média / Baixa" with an arrow icon. Screen readers hear "Prioridade Alta".
 export function PriorityBadge({ priority }) {
   const Icon = PRIORITY_ICONS[priority]
   return (
@@ -36,7 +35,6 @@ export function PriorityBadge({ priority }) {
   )
 }
 
-// Status in the state colors of the documentation (in progress amber, done green).
 export function StatusBadge({ status }) {
   const Icon = STATUS_ICONS[status]
   return (

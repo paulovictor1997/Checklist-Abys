@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../services/api'
 
-// People who can be responsible for a task or join its team: active users with
-// the Administrador or Técnico profile (GET /api/tarefas/responsaveis).
-// people is null while loading; error is a ready-to-show message.
 export function useResponsibles() {
   const [people, setPeople] = useState(null)
   const [error, setError] = useState('')

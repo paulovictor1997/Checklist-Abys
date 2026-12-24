@@ -5,9 +5,6 @@ import { Dialog } from './Dialog'
 import { FormError } from './FormError'
 import { TextField } from './TextField'
 
-// Permanent deletion (Administrador only). The user types the task
-// number, as the backend asks, so nothing is deleted by a stray click.
-// `onConfirm` returns an error message, or null when it worked.
 export function DeleteDialog({ task, photoCount, onConfirm, onClose }) {
   const [typed, setTyped] = useState('')
   const { busy, error, submit } = useDialogSubmit(onConfirm)
@@ -24,8 +21,8 @@ export function DeleteDialog({ task, photoCount, onConfirm, onClose }) {
       <form className="dialog__body-form" onSubmit={handleSubmit} noValidate>
         <p className="dialog__text">
           A tarefa <strong>“{task.titulo}”</strong> será apagada de vez, com o histórico
-          {photoCount > 0 ? ` e ${photos}` : ''}. <strong>Não dá para desfazer.</strong> O registro de ações
-          guarda quem excluiu e quando.
+          {photoCount > 0 ? ` e ${photos}` : ''}. <strong>Não dá para desfazer.</strong> O registro de ações guarda quem
+          excluiu e quando.
         </p>
         <TextField
           id="delete-confirmation"

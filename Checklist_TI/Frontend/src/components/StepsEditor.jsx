@@ -4,11 +4,7 @@ import { newStep, stepInputId } from '../utils/steps'
 import { Button } from './Button'
 import '../styles/steps-editor.css'
 
-// List of steps typed one per line. Enter adds a line below, Backspace on an empty
-// line removes it. Blank lines are ignored when saving.
-// steps: [{ key, text }]; onChange receives the new array.
 export function StepsEditor({ steps, onChange, maxSteps, maxLength }) {
-  // The line to focus after the next render (a new line, or the one above a removed line).
   const focusKey = useRef(null)
   useEffect(() => {
     if (focusKey.current === null) return
@@ -31,7 +27,6 @@ export function StepsEditor({ steps, onChange, maxSteps, maxLength }) {
 
   function remove(index) {
     const next = steps.filter((_, i) => i !== index)
-    // Keep at least one (empty) line to type in.
     const result = next.length ? next : [newStep()]
     focusKey.current = result[Math.max(index - 1, 0)].key
     onChange(result)
@@ -46,7 +41,6 @@ export function StepsEditor({ steps, onChange, maxSteps, maxLength }) {
 
   function handleKeyDown(event, index) {
     if (event.key === 'Enter') {
-      // Enter adds the next step instead of sending the form.
       event.preventDefault()
       add(index)
     } else if (event.key === 'Backspace' && steps[index].text === '' && steps.length > 1) {

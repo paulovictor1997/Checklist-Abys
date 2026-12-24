@@ -1,5 +1,3 @@
-/* Task page. Computer: details in a column beside the description and the history.
-   Tablet and phone: one column, details below the description (documentation). */
 .task-page {
   display: flex;
   flex-direction: column;
@@ -60,7 +58,6 @@
   gap: 8px;
 }
 
-/* ── Layout ─────────────────────────────────────────────────────────────────── */
 .task-page__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -84,7 +81,6 @@
 
 .task-page__details {
   grid-area: details;
-  /* Stays in view while the history scrolls (below the fixed navbar). */
   position: sticky;
   top: calc(var(--navbar-height) + 16px);
 }
@@ -114,7 +110,6 @@
   }
 }
 
-/* ── Sections (cards) ───────────────────────────────────────────────────────── */
 .task-section {
   display: flex;
   flex-direction: column;
@@ -147,7 +142,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ── Details ────────────────────────────────────────────────────────────────── */
 .task-details {
   display: flex;
   flex-direction: column;
@@ -155,7 +149,6 @@
   margin: 0;
 }
 
-/* Tablet: the card takes the whole width, so the details go side by side. */
 @media (min-width: 600px) and (max-width: 1023px) {
   .task-details {
     display: grid;
@@ -205,7 +198,6 @@
   color: var(--color-in-progress);
 }
 
-/* ── Not found / failure ────────────────────────────────────────────────────── */
 .task-page__problem {
   display: flex;
   flex-direction: column;

@@ -8,7 +8,6 @@ const ICONS = {
   [LOG_CATEGORY.USERS]: FiUsers,
 }
 
-// Kind of action, in the color of its category (deleting and blocking in the error color).
 export function ActionBadge({ action, name, category }) {
   const isCritical = CRITICAL_ACTIONS.includes(action)
   const Icon = isCritical ? FiAlertTriangle : (ICONS[category] ?? FiFileText)

@@ -2,14 +2,6 @@ import { useCallback, useMemo } from 'react'
 import { PRIORITY_LABELS, SORT_OPTIONS, STATUS_TABS, defaultSortFor } from '../constants/tasks'
 import { readDay, readPage, useAddressParams } from './useAddressParams'
 
-// The task list keeps its tab, search, filters, sorting and page in the address
-// (see useAddressParams).
-//
-// Address keys (in Portuguese, since the user sees them):
-//   aba, busca, pessoa ("eu" = my tasks, or a user id), prioridade, loja,
-//   prazoDe, prazoAte, atrasadas=1, ordem, pagina
-
-// Filters that "Limpar filtros" removes (the tab and the sorting stay).
 const FILTER_KEYS = ['busca', 'pessoa', 'prioridade', 'loja', 'prazoDe', 'prazoAte', 'atrasadas']
 
 export const MY_TASKS = 'eu'
@@ -34,7 +26,6 @@ function readParams(searchParams) {
   }
 }
 
-// How many filters are in use (for the "Filtros" button on phones and "Limpar filtros").
 export function countActiveFilters(params) {
   return [
     params.search.trim(),
@@ -47,7 +38,6 @@ export function countActiveFilters(params) {
   ].filter(Boolean).length
 }
 
-// Query string of GET /api/tarefas for these params.
 export function buildTaskQuery(params, { userId, perPage }) {
   const query = new URLSearchParams()
   query.set('status', params.status)
@@ -70,10 +60,7 @@ export function useTaskListParams() {
   const { searchParams, update } = useAddressParams()
   const params = useMemo(() => readParams(searchParams), [searchParams])
 
-  const clearFilters = useCallback(
-    () => update(Object.fromEntries(FILTER_KEYS.map((key) => [key, '']))),
-    [update],
-  )
+  const clearFilters = useCallback(() => update(Object.fromEntries(FILTER_KEYS.map((key) => [key, '']))), [update])
 
   return { params, update, clearFilters }
 }

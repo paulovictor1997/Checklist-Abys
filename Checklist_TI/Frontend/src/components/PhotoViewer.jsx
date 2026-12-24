@@ -3,8 +3,6 @@ import { FiChevronLeft, FiChevronRight, FiExternalLink } from 'react-icons/fi'
 import { Dialog } from './Dialog'
 import '../styles/photo-viewer.css'
 
-// Photos of one history entry in a large window, with "Anterior / Próxima"
-// (also the arrow keys). photos: [{ id, url }]. caption: who sent them and when.
 export function PhotoViewer({ photos, startIndex, caption, onClose }) {
   const [index, setIndex] = useState(startIndex)
   const photo = photos[index]
@@ -14,7 +12,6 @@ export function PhotoViewer({ photos, startIndex, caption, onClose }) {
     setIndex((current) => (current + offset + photos.length) % photos.length)
   }
 
-  // Arrow keys anywhere in the window change the photo.
   function handleKeyDown(event) {
     if (!many) return
     if (event.key === 'ArrowRight') go(1)

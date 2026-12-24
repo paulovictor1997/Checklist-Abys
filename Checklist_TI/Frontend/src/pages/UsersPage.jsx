@@ -19,7 +19,6 @@ import { getSituation, getUserPermissions, matchesSearch } from '../utils/users'
 import '../styles/page.css'
 import '../styles/users-page.css'
 
-// The person has open tasks: besides the reason, a link to those tasks.
 function describeError(error, user) {
   if (error.code !== 'RESPONSAVEL_COM_TAREFAS') return error.message
   return (
@@ -30,24 +29,20 @@ function describeError(error, user) {
   )
 }
 
-// Tells which form field a backend refusal is about, to show it there.
 function toFormFailure(error, user) {
   const failure = { message: describeError(error, user) }
   if (error.code === 'CONFLITO' || error.code === 'DADOS_INVALIDOS') {
     const isEmail = /e-mail/i.test(error.message)
     const isLogin = /login/i.test(error.message)
-    // "…com este login ou e-mail": either one, so it stays at the bottom of the form.
     if (isEmail !== isLogin) failure.field = isEmail ? 'email' : 'login'
   }
   return failure
 }
 
-// Administrador only: list of users, new user form and the actions on each one.
 export function UsersPage() {
   const { user: actor, refreshSession } = useAuth()
   const { notice, show: showNotice, dismiss: dismissNotice } = useNotice()
 
-  // ── The list ──────────────────────────────────────────────────────────────
   const [users, setUsers] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [reloadCount, setReloadCount] = useState(0)
@@ -67,7 +62,6 @@ export function UsersPage() {
     return () => controller.abort()
   }, [reloadCount])
 
-  // ── Search and filter (the whole list is already here) ─────────────────────
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('')
   const isFiltering = search.trim() !== '' || filter !== ''
@@ -88,8 +82,7 @@ export function UsersPage() {
     label: users ? `${option.label} (${users.filter((user) => inFilter(user, option)).length})` : option.label,
   }))
 
-  // ── Actions ───────────────────────────────────────────────────────────────
-  const [dialog, setDialog] = useState(null) // { type, user?, password? }
+  const [dialog, setDialog] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const closeDialog = () => setDialog(null)
 
@@ -110,7 +103,6 @@ export function UsersPage() {
       const { usuario } = await api.patch(`/usuarios/${user.id}`, data)
       closeDialog()
       reload()
-      // The own name also shows in the navbar.
       if (user.id === actor.id) refreshSession()
       showNotice(`Dados de ${usuario.nome} salvos.`)
       return null
@@ -144,7 +136,6 @@ export function UsersPage() {
     }
   }
 
-  // Unblock and reactivate give access back and are easy to undo: no confirmation.
   async function runDirectly(user, action, successText) {
     setBusyId(user.id)
     try {
@@ -154,7 +145,6 @@ export function UsersPage() {
       showNotice(error.message, 'error')
     }
     setBusyId(null)
-    // Also after an error: someone else may have changed this user meanwhile.
     reload()
   }
 
@@ -219,9 +209,7 @@ export function UsersPage() {
       {loadError && (
         <div className="form-error users-page__error" role="alert">
           <p>
-            {loadError.status === 0
-              ? loadError.message
-              : `Não foi possível carregar os usuários. ${loadError.message}`}
+            {loadError.status === 0 ? loadError.message : `Não foi possível carregar os usuários. ${loadError.message}`}
           </p>
           <Button variant="secondary" onClick={reload}>
             Tentar novamente
@@ -249,8 +237,8 @@ export function UsersPage() {
           title="Redefinir senha"
           message={
             <>
-              O sistema vai gerar uma senha temporária para <strong>{dialog.user.nome}</strong>. A senha
-              atual deixa de valer e, se a pessoa estiver usando o sistema, ela sai na hora.
+              O sistema vai gerar uma senha temporária para <strong>{dialog.user.nome}</strong>. A senha atual deixa de
+              valer e, se a pessoa estiver usando o sistema, ela sai na hora.
             </>
           }
           confirmLabel="Gerar nova senha"
@@ -263,8 +251,8 @@ export function UsersPage() {
           title="Desativar usuário"
           message={
             <>
-              <strong>{dialog.user.nome}</strong> perde o acesso na hora. O histórico continua guardado, e
-              você pode reativar o usuário depois.
+              <strong>{dialog.user.nome}</strong> perde o acesso na hora. O histórico continua guardado, e você pode
+              reativar o usuário depois.
             </>
           }
           confirmLabel="Desativar"

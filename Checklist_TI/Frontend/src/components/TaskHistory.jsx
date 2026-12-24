@@ -1,16 +1,9 @@
 import { useState } from 'react'
-import {
-  FiCheckSquare,
-  FiEdit2,
-  FiMessageSquare,
-  FiPlusCircle,
-  FiRefreshCw,
-} from 'react-icons/fi'
+import { FiCheckSquare, FiEdit2, FiMessageSquare, FiPlusCircle, FiRefreshCw } from 'react-icons/fi'
 import { formatDateTime } from '../utils/dates'
 import { PhotoViewer } from './PhotoViewer'
 import '../styles/task-history.css'
 
-// One icon and one name for each kind of entry (backend, enum TipoAtualizacao).
 const KINDS = {
   CRIADA: { icon: FiPlusCircle, label: 'Criação' },
   NOTA: { icon: FiMessageSquare, label: 'Atualização' },
@@ -19,11 +12,8 @@ const KINDS = {
   EDICAO: { icon: FiEdit2, label: 'Edição' },
 }
 
-// History of the task, newest first: who did what and when, with the photos.
-// The backend never edits or deletes it while the task exists.
-// `children` (the "Registrar andamento" form) goes above the list.
 export function TaskHistory({ entries, children }) {
-  const [viewer, setViewer] = useState(null) // { entry, index }
+  const [viewer, setViewer] = useState(null)
 
   return (
     <section className="task-section" aria-labelledby="task-history-title">

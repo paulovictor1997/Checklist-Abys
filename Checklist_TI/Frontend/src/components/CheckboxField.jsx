@@ -1,6 +1,5 @@
 import '../styles/forms.css'
 
-// Checkbox with its label beside it. The whole line is clickable (44px tall).
 export function CheckboxField({ id, label, ...inputProps }) {
   return (
     <label htmlFor={id} className="checkbox-field">

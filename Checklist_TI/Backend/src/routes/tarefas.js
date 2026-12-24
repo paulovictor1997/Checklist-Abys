@@ -1,10 +1,3 @@
-// Tarefas: CRUD, filtros, status, etapas, equipe, atualizações com fotos e exclusão.
-// Rotas sob /api/tarefas. A tarefa é identificada pelo número (ex.: /api/tarefas/12).
-//
-// Permissões (documentação, "Perfis"):
-//   - Ver tarefas e histórico: todos os perfis.
-//   - Criar, editar, mudar status, etapas e atualizações: Administrador e Técnico.
-//   - Excluir: somente Administrador.
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { exigirLogin, exigirPerfil } from "../middlewares/autenticacao.js";
@@ -38,7 +31,6 @@ const somenteAdmin = exigirPerfil("ADMIN");
 const MAXIMO_ETAPAS = 100;
 const ref = (tarefa) => `#${tarefa.numero} "${tarefa.titulo}"`;
 
-// Nomes dos usuários, na ordem alfabética, para os textos do histórico.
 async function nomesDe(ids, cliente = prisma) {
   if (!ids.length) return [];
   const usuarios = await cliente.usuario.findMany({
@@ -54,7 +46,6 @@ async function responderDetalhe(res, numero, status = 200) {
   res.status(status).json({ tarefa: formatarTarefaDetalhe(tarefa) });
 }
 
-// ── Listar (com busca, filtros, ordenação e contagem por status) ─────────────
 const ORDENACOES = ["prazo", "prioridade", "numero", "criadoEm", "atualizadoEm"];
 
 function filtrosDaLista(query) {
@@ -71,8 +62,6 @@ function filtrosDaLista(query) {
     if (Number.isInteger(numero) && numero > 0 && numero <= 2_147_483_647) ou.push({ numero });
     filtros.push({ OR: ou });
   }
-  // responsavelId: só o responsável principal. pessoaId: responsável OU membro da equipe
-  // (é o filtro "tarefas de Fulano" / "minhas tarefas").
   if (query.responsavelId) filtros.push({ responsavelId: String(query.responsavelId) });
   if (query.pessoaId) {
     const id = String(query.pessoaId);
@@ -110,13 +99,11 @@ rotasTarefas.get("/", async (req, res) => {
     prisma.tarefa.findMany({
       where,
       include: INCLUDE_LISTA,
-      // Desempate pelo número, para a ordem ser estável entre as páginas.
       orderBy: [{ [ordenar]: direcao }, { numero: ordenar === "numero" ? direcao : "asc" }],
       skip: (pagina - 1) * porPagina,
       take: porPagina,
     }),
     prisma.tarefa.count({ where }),
-    // Contagem para as abas de status, com os mesmos filtros (menos o status).
     prisma.tarefa.groupBy({ by: ["status"], where: whereSemStatus, _count: { _all: true } }),
   ]);
 
@@ -131,7 +118,6 @@ rotasTarefas.get("/", async (req, res) => {
   });
 });
 
-// ── Responsáveis possíveis (para o formulário e para o filtro) ───────────────
 rotasTarefas.get("/responsaveis", async (_req, res) => {
   const responsaveis = await prisma.usuario.findMany({
     where: { ativo: true, perfil: { in: ["ADMIN", "TECNICO"] } },
@@ -141,12 +127,10 @@ rotasTarefas.get("/responsaveis", async (_req, res) => {
   res.json({ responsaveis });
 });
 
-// ── Detalhe ──────────────────────────────────────────────────────────────────
 rotasTarefas.get("/:numero", async (req, res) => {
   await responderDetalhe(res, req.params.numero);
 });
 
-// ── Criar ────────────────────────────────────────────────────────────────────
 rotasTarefas.post("/", podeEditar, async (req, res) => {
   const corpo = req.body ?? {};
   const dados = {
@@ -194,18 +178,16 @@ rotasTarefas.post("/", podeEditar, async (req, res) => {
     return criada;
   });
 
-  // Ao salvar, o frontend leva o usuário para a página da tarefa.
   await responderDetalhe(res, tarefa.numero, 201);
 });
 
-// ── Editar detalhes ──────────────────────────────────────────────────────────
 rotasTarefas.patch("/:numero", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, { responsavel: true, equipe: true });
   const corpo = req.body ?? {};
 
   const dados = {};
-  const mudancas = []; // textos do histórico
-  const campos = []; // nomes para o registro de ações
+  const mudancas = [];
+  const campos = [];
 
   if (corpo.titulo !== undefined) {
     const titulo = validar.titulo(corpo.titulo);
@@ -254,8 +236,6 @@ rotasTarefas.patch("/:numero", podeEditar, async (req, res) => {
     campos.push("responsável");
   }
 
-  // Equipe: equipeIds substitui a lista inteira. Se o novo responsável estava na equipe,
-  // ele sai dela (não aparece repetido).
   const responsavelFinal = dados.responsavelId ?? tarefa.responsavelId;
   const equipeAtual = tarefa.equipe.map((m) => m.usuarioId);
   let equipeNova = equipeAtual;
@@ -305,7 +285,6 @@ rotasTarefas.patch("/:numero", podeEditar, async (req, res) => {
   await responderDetalhe(res, tarefa.numero);
 });
 
-// ── Mudar status (A fazer, Em andamento, Concluída; pode voltar) ─────────────
 rotasTarefas.post("/:numero/status", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, { responsavel: true });
 
@@ -341,10 +320,6 @@ rotasTarefas.post("/:numero/status", podeEditar, async (req, res) => {
   await responderDetalhe(res, tarefa.numero);
 });
 
-// ── Excluir definitivamente (só Administrador, com confirmação) ───────────────
-// O corpo precisa trazer { "confirmacao": <número da tarefa> }, para não excluir por engano.
-// Apaga a tarefa, as etapas, o histórico, as fotos e os arquivos das fotos no disco.
-// O registro de ações guarda quem excluiu e quando.
 rotasTarefas.delete("/:numero", somenteAdmin, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, null);
   if (Number(req.body?.confirmacao) !== tarefa.numero) {
@@ -368,19 +343,15 @@ rotasTarefas.delete("/:numero", somenteAdmin, async (req, res) => {
       },
       tx,
     );
-    // Etapas, atualizações e fotos saem junto (onDelete: Cascade no schema).
     await tx.tarefa.delete({ where: { id: tarefa.id } });
     return fotos;
   });
 
-  // Os arquivos só são apagados depois que a exclusão no banco deu certo.
-  // Se algum não puder ser apagado, o erro fica no console e a exclusão continua valendo.
   await apagarArquivos(fotos.map((f) => f.caminho));
 
   res.status(204).end();
 });
 
-// ── Etapas ───────────────────────────────────────────────────────────────────
 async function buscarEtapa(tarefa, etapaId) {
   const etapa = await prisma.etapa.findFirst({ where: { id: String(etapaId), tarefaId: tarefa.id } });
   if (!etapa) throw naoEncontrado("Etapa não encontrada nesta tarefa.");
@@ -410,7 +381,6 @@ rotasTarefas.post("/:numero/etapas", podeEditar, async (req, res) => {
   await responderDetalhe(res, tarefa.numero, 201);
 });
 
-// Marcar/desmarcar como concluída e/ou corrigir o texto.
 rotasTarefas.patch("/:numero/etapas/:etapaId", podeEditar, async (req, res) => {
   const tarefa = await buscarTarefa(req.params.numero, null);
   const etapa = await buscarEtapa(tarefa, req.params.etapaId);
@@ -466,14 +436,6 @@ rotasTarefas.delete("/:numero/etapas/:etapaId", podeEditar, async (req, res) => 
   await responderDetalhe(res, tarefa.numero);
 });
 
-// ── Atualizações (registro do andamento, com fotos) ──────────────────────────
-// Aceita dois formatos:
-//   - JSON { texto }: atualização só com texto.
-//   - multipart/form-data com o campo "texto" e até 10 arquivos no campo "fotos".
-// Com fotos, o texto é opcional (ex.: o técnico só tira a foto pelo celular).
-
-// Confere a tarefa ANTES de receber os arquivos: tarefa inexistente é recusada
-// sem o servidor precisar ler as fotos.
 async function carregarTarefaEditavel(req, _res, next) {
   const tarefa = await buscarTarefa(req.params.numero, null);
   req.tarefa = tarefa;
@@ -488,8 +450,6 @@ rotasTarefas.post("/:numero/atualizacoes", podeEditar, carregarTarefaEditavel, r
   const textoInformado = typeof req.body?.texto === "string" ? req.body.texto.trim() : "";
   const texto = arquivos.length && !textoInformado ? textoSoDeFotos(arquivos.length) : validar.nota(req.body?.texto);
 
-  // Converte tudo antes de gravar; grava no disco antes do banco. Se o banco falhar,
-  // os arquivos recém-gravados são apagados, para não sobrar foto sem dono.
   const gravadas = await gravarFotos(await prepararFotos(arquivos));
   try {
     await prisma.$transaction(async (tx) => {
@@ -512,4 +472,3 @@ rotasTarefas.post("/:numero/atualizacoes", podeEditar, carregarTarefaEditavel, r
 
   await responderDetalhe(res, tarefa.numero, 201);
 });
-

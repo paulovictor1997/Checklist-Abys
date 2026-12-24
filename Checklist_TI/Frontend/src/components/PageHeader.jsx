@@ -1,6 +1,5 @@
 import '../styles/page-header.css'
 
-// Title row at the top of each internal page; `actions` go on the right (e.g. "Criar tarefa").
 export function PageHeader({ title, description, actions }) {
   return (
     <header className="page-header">

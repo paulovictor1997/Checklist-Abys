@@ -1,4 +1,3 @@
-// Profile values exactly as the backend sends them in usuario.perfil.
 export const ROLES = {
   ADMIN: 'ADMIN',
   TECHNICIAN: 'TECNICO',
@@ -11,6 +10,5 @@ export const ROLE_LABELS = {
   [ROLES.VIEWER]: 'Consulta',
 }
 
-// Who may open each restricted area (the backend checks the same rules).
 export const CAN_EDIT_TASKS = [ROLES.ADMIN, ROLES.TECHNICIAN]
 export const ADMIN_ONLY = [ROLES.ADMIN]

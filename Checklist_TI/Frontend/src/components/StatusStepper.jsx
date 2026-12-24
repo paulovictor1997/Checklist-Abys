@@ -3,12 +3,8 @@ import { STATUS, STATUS_LABELS } from '../constants/tasks'
 import { Spinner } from './Spinner'
 import '../styles/status-stepper.css'
 
-// The flow of the documentation: A fazer → Em andamento → Concluída. It can go back.
 const FLOW = [STATUS.TODO, STATUS.IN_PROGRESS, STATUS.DONE]
 
-// "Status em etapas" of the task page. Whoever can edit clicks a step to move the task
-// there; for the Consulta profile it is only information.
-// pendingStatus: the step being saved (shows the waiting indicator).
 export function StatusStepper({ status, canChange, disabled, pendingStatus, onChange }) {
   const currentIndex = FLOW.indexOf(status)
 

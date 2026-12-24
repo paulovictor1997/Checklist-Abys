@@ -9,7 +9,7 @@
   line-height: 1.2;
   border: 1px solid transparent;
   border-radius: var(--radius-small);
-  text-decoration: none; /* the same classes also style links that act as buttons */
+  text-decoration: none;
   cursor: pointer;
   transition:
     opacity var(--transition-fast),
@@ -17,7 +17,6 @@
     border-color var(--transition-fast);
 }
 
-/* Button.jsx wraps the content in a span: icons and text stay on one line. */
 .button > span {
   display: inline-flex;
   align-items: center;
@@ -34,7 +33,6 @@
   opacity: 0.85;
 }
 
-/* Filled: opacity 1 normally, 0.85 on hover (documentation). */
 .button--primary {
   color: var(--color-button-text);
   background-color: var(--color-button-bg);
@@ -57,7 +55,6 @@
   background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 
-/* Delete: error color on border and text, no fill (documentation). */
 .button--danger {
   color: var(--color-error);
   background-color: transparent;

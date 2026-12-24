@@ -1,7 +1,3 @@
-// Thin wrapper around fetch for the Checklist TI API.
-// The session lives in an httpOnly cookie, so each call only has to send the cookie along.
-// Errors come back from the backend as { erro, codigo } and are turned into an ApiError.
-
 export class ApiError extends Error {
   constructor(status, message, code) {
     super(message)
@@ -11,15 +7,11 @@ export class ApiError extends Error {
   }
 }
 
-// The AuthProvider registers here to react when any call finds the session gone
-// (expired, user deactivated) or a temporary password that still has to be replaced.
 let sessionListener = null
 export function setSessionListener(listener) {
   sessionListener = listener
 }
 
-// Answered by the proxy in front of the backend (Vite, Nginx) when the backend is down or
-// restarting. These answers don't carry the backend's { erro, codigo }.
 const UNAVAILABLE_STATUSES = [502, 503, 504]
 
 function fallbackMessage(status) {
@@ -36,7 +28,6 @@ async function request(method, path, { body, signal } = {}) {
     signal,
   }
   if (body instanceof FormData) {
-    // The browser sets the multipart Content-Type (with its boundary) by itself.
     options.body = body
   } else if (body !== undefined) {
     options.headers['Content-Type'] = 'application/json'

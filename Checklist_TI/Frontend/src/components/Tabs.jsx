@@ -1,21 +1,12 @@
 import { useLayoutEffect, useRef } from 'react'
 import '../styles/tabs.css'
 
-// Tabs with the underline from the documentation: fixed under the active tab, sliding
-// when the tab changes, and lighter on hover.
-//
-// tabs: [{ value, label, count? }]. `children` is the content of the active tab: it goes
-// in the tab panel, tied to the active tab for screen readers. Arrow keys, Home and End
-// move between tabs (the ARIA tabs pattern). panelRef, panelClassName and panelBusy
-// go to the panel.
 export function Tabs({ label, tabs, value, onChange, idPrefix, panelRef, panelClassName, panelBusy, children }) {
   const tabId = (tabValue) => `${idPrefix}-tab-${tabValue}`
   const panelId = `${idPrefix}-panel`
   const listRef = useRef(null)
   const indicatorRef = useRef(null)
 
-  // The underline is one element that moves to the active tab. It is placed by
-  // measuring the tab, so it follows any label width (and the counts as they load).
   useLayoutEffect(() => {
     const list = listRef.current
     const indicator = indicatorRef.current
@@ -29,7 +20,6 @@ export function Tabs({ label, tabs, value, onChange, idPrefix, panelRef, panelCl
       indicator.style.transform = `translate(${active.offsetLeft}px, ${top}px)`
     }
     place()
-    // Slide only after the first placement, so it doesn't fly in when the page opens.
     const frame = requestAnimationFrame(() => {
       indicator.dataset.ready = 'true'
     })
@@ -42,7 +32,6 @@ export function Tabs({ label, tabs, value, onChange, idPrefix, panelRef, panelCl
     }
   }, [value, tabs])
 
-  // If the tabs don't fit, they scroll sideways: keep the active one in view.
   useLayoutEffect(() => {
     const list = listRef.current
     const active = list?.querySelector('[aria-selected="true"]')

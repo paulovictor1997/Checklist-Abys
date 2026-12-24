@@ -2,7 +2,6 @@ import { FiSearch } from 'react-icons/fi'
 import { FormField } from './FormField'
 import '../styles/search-field.css'
 
-// Search field with the magnifier inside it. Other props go to the <input>.
 export function SearchField({ id, label, ...inputProps }) {
   return (
     <FormField id={id} label={label}>

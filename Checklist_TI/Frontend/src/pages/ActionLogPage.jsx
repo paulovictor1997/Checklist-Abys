@@ -6,26 +6,18 @@ import { Button } from '../components/Button'
 import { Loading } from '../components/Loading'
 import { PageHeader } from '../components/PageHeader'
 import { Pagination } from '../components/Pagination'
-import {
-  buildLogQuery,
-  countActiveLogFilters,
-  isRangeInverted,
-  useActionLogParams,
-} from '../hooks/useActionLogParams'
+import { buildLogQuery, countActiveLogFilters, isRangeInverted, useActionLogParams } from '../hooks/useActionLogParams'
 import { useApiList } from '../hooks/useApiList'
 import '../styles/action-log-page.css'
 
-// Administrador only: who did what and when, from the newest to the oldest. Read only.
 export function ActionLogPage() {
   const { params, update, clearFilters } = useActionLogParams()
   const activeFilters = countActiveLogFilters(params)
   const rangeInverted = isRangeInverted(params)
   const resultsRef = useRef(null)
 
-  // With an inverted period there is nothing to ask: the message is under the field.
   const { data, error, loading, reload } = useApiList(rangeInverted ? null : `/registro?${buildLogQuery(params)}`)
 
-  // Filter options. If one fails, that filter just offers "Todas".
   const people = useApiList('/usuarios')
   const actions = useApiList('/registro/acoes')
 

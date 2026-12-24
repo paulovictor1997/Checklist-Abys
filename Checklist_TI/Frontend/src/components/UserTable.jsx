@@ -8,18 +8,23 @@ import { Button } from './Button'
 import { SituationBadge } from './SituationBadge'
 import '../styles/user-table.css'
 
-// List of users: a table on computers, one card per user on smaller screens (CSS only).
-// The explicit roles keep it a table for screen readers when the CSS turns it into cards.
-// busyId: user with an action running (its buttons wait).
 export function UserTable({ users, actor, busyId, onEdit, onResetPassword, onUnblock, onDeactivate, onReactivate }) {
   return (
     <table className="user-table" role="table" aria-label="Usuários">
       <thead role="rowgroup" className="user-table__head">
         <tr role="row">
-          <th role="columnheader" scope="col">Usuário</th>
-          <th role="columnheader" scope="col">Perfil</th>
-          <th role="columnheader" scope="col">Situação</th>
-          <th role="columnheader" scope="col">Ações</th>
+          <th role="columnheader" scope="col">
+            Usuário
+          </th>
+          <th role="columnheader" scope="col">
+            Perfil
+          </th>
+          <th role="columnheader" scope="col">
+            Situação
+          </th>
+          <th role="columnheader" scope="col">
+            Ações
+          </th>
         </tr>
       </thead>
       <tbody role="rowgroup">
@@ -31,7 +36,6 @@ export function UserTable({ users, actor, busyId, onEdit, onResetPassword, onUnb
             variant: 'secondary',
             className: 'user-table__button',
             disabled: busy,
-            // "Editar Ana": the name tells the repeated buttons apart for screen readers.
             'aria-label': `${label} ${user.nome}`,
           })
           return (
@@ -45,7 +49,9 @@ export function UserTable({ users, actor, busyId, onEdit, onResetPassword, onUnb
                 <span className="user-table__detail">{user.login}</span>
                 <span className="user-table__detail">{user.email}</span>
               </td>
-              <td role="cell" className="user-table__role">{ROLE_LABELS[user.perfil]}</td>
+              <td role="cell" className="user-table__role">
+                {ROLE_LABELS[user.perfil]}
+              </td>
               <td role="cell" className="user-table__situation">
                 <SituationBadge situation={situation} />
                 {situation === SITUATION.TEMPORARY && (
@@ -53,9 +59,7 @@ export function UserTable({ users, actor, busyId, onEdit, onResetPassword, onUnb
                 )}
               </td>
               <td role="cell" className="user-table__actions-cell">
-                {!can.canEdit && (
-                  <span className="user-table__locked">Só o administrador principal altera.</span>
-                )}
+                {!can.canEdit && <span className="user-table__locked">Só o administrador principal altera.</span>}
                 <div className="user-table__actions">
                   {can.canEdit && (
                     <Button {...action('Editar')} onClick={() => onEdit(user)}>

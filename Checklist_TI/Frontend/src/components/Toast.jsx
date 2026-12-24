@@ -4,10 +4,6 @@ import '../styles/toast.css'
 
 const DURATION_MS = 6000
 
-// Short message at the bottom of the screen after an action ("Status alterado…").
-// notice: { id, text, tone: 'success' | 'error' } or null. Success messages go away by
-// themselves; errors stay until closed, so there is time to read them.
-// The live region is always on the page, so screen readers announce each new message.
 export function Toast({ notice, onDismiss }) {
   useEffect(() => {
     if (!notice || notice.tone === 'error') return undefined

@@ -1,12 +1,3 @@
-// Fotos das tarefas (documentação, "Armazenamento das fotos").
-//
-//   1. O Multer recebe as fotos junto com a atualização (campo "fotos", multipart/form-data).
-//      Aceita só JPEG, PNG ou WebP, até 10 MB cada.
-//   2. O Sharp confere o conteúdo real do arquivo (não só o tipo informado pelo navegador),
-//      gira conforme a orientação da câmera, reduz para no máximo 1600 px no maior lado e
-//      salva em JPEG. Os metadados (EXIF, inclusive localização GPS) não são copiados.
-//   3. O arquivo recebe um nome aleatório e vai para <pasta de fotos>/AAAA/MM/.
-//      O banco guarda só o caminho relativo (ex.: "2026/12/<uuid>.jpg") e o tamanho.
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -25,24 +16,21 @@ export const LIMITES_FOTOS = {
 
 const CAMPO_FOTOS = "fotos";
 const TIPOS_ACEITOS = ["image/jpeg", "image/png", "image/webp"];
-const FORMATOS_ACEITOS = ["jpeg", "png", "webp"]; // formatos reais, lidos pelo Sharp
+const FORMATOS_ACEITOS = ["jpeg", "png", "webp"];
 
-// Nome original só para as mensagens de erro (nunca é usado no disco).
 function nomeParaMensagem(nome) {
   const texto = String(nome ?? "").trim() || "sem nome";
   return texto.length > 60 ? `${texto.slice(0, 57)}...` : texto;
 }
 
-// ── Recebimento (Multer) ─────────────────────────────────────────────────────
-// Em memória: as fotos ainda vão passar pelo Sharp, e o original nunca é gravado.
 const upload = multer({
   storage: multer.memoryStorage(),
-  defParamCharset: "utf8", // nomes de arquivo com acento nas mensagens de erro
+  defParamCharset: "utf8",
   limits: {
     fileSize: LIMITES_FOTOS.tamanhoMaximoMB * 1024 * 1024,
     files: LIMITES_FOTOS.porAtualizacao,
     fields: 5,
-    fieldSize: 64 * 1024, // o texto da atualização (até 5000 caracteres) cabe com folga
+    fieldSize: 64 * 1024,
     parts: LIMITES_FOTOS.porAtualizacao + 5,
   },
   fileFilter(_req, arquivo, callback) {
@@ -76,7 +64,6 @@ function traduzirErroUpload(erro) {
       case "LIMIT_PART_COUNT":
         return dadosInvalidos(`Envie no máximo ${LIMITES_FOTOS.porAtualizacao} fotos por atualização.`);
       case "LIMIT_UNEXPECTED_FILE":
-        // O .array() usa este código também quando passa do número máximo de fotos.
         return erro.field === CAMPO_FOTOS
           ? dadosInvalidos(`Envie no máximo ${LIMITES_FOTOS.porAtualizacao} fotos por atualização.`)
           : dadosInvalidos(`Envie as fotos no campo "${CAMPO_FOTOS}".`);
@@ -86,12 +73,9 @@ function traduzirErroUpload(erro) {
         return dadosInvalidos("Os dados enviados não puderam ser lidos. Tente enviar de novo.");
     }
   }
-  // Envio interrompido ou formulário malformado (erro do leitor de multipart).
   return dadosInvalidos("O envio das fotos não chegou completo. Tente enviar de novo.");
 }
 
-// Middleware: lê o formulário multipart (texto + fotos) e deixa as fotos em req.files.
-// Requisições em JSON (atualização só com texto) passam direto.
 export function receberFotos(req, res, next) {
   if (!req.is("multipart/form-data")) {
     req.files = [];
@@ -100,7 +84,6 @@ export function receberFotos(req, res, next) {
   upload(req, res, (erro) => (erro ? next(traduzirErroUpload(erro)) : next()));
 }
 
-// ── Conversão (Sharp) ────────────────────────────────────────────────────────
 async function converter(arquivo) {
   const invalida = () =>
     new ErroHttp(
@@ -119,14 +102,14 @@ async function converter(arquivo) {
 
   try {
     return await sharp(arquivo.buffer)
-      .rotate() // sem ângulo: aplica a orientação gravada pela câmera do celular
+      .rotate()
       .resize({
         width: LIMITES_FOTOS.ladoMaximoPx,
         height: LIMITES_FOTOS.ladoMaximoPx,
         fit: "inside",
         withoutEnlargement: true,
       })
-      .flatten({ background: "#ffffff" }) // PNG/WebP com transparência: fundo branco no JPEG
+      .flatten({ background: "#ffffff" })
       .jpeg({ quality: LIMITES_FOTOS.qualidadeJpeg, mozjpeg: true })
       .toBuffer();
   } catch {
@@ -134,16 +117,12 @@ async function converter(arquivo) {
   }
 }
 
-// Converte todas antes de gravar qualquer uma: se uma falhar, nada vai para o disco.
-// Uma de cada vez, para não multiplicar o uso de memória.
 export async function prepararFotos(arquivos = []) {
   const prontas = [];
   for (const arquivo of arquivos) prontas.push(await converter(arquivo));
   return prontas;
 }
 
-// ── Disco ────────────────────────────────────────────────────────────────────
-// Caminho relativo do banco -> caminho absoluto, sem permitir sair da pasta de fotos.
 export function caminhoAbsoluto(caminho) {
   const absoluto = path.resolve(config.pastaFotos, caminho);
   const relativo = path.relative(config.pastaFotos, absoluto);
@@ -155,7 +134,6 @@ export function caminhoAbsoluto(caminho) {
 
 export async function apagarArquivos(caminhos) {
   const resultados = await Promise.allSettled(
-    // async: um caminho inválido vira "rejected" aqui, sem interromper a limpeza das outras.
     caminhos.map(async (caminho) => fs.rm(caminhoAbsoluto(caminho), { force: true })),
   );
   resultados.forEach((r, i) => {
@@ -165,8 +143,6 @@ export async function apagarArquivos(caminhos) {
   });
 }
 
-// Grava as fotos já convertidas em AAAA/MM (mês de Brasília). Devolve { caminho, tamanhoBytes }.
-// Se uma gravação falhar, apaga as que já tinham sido gravadas.
 export async function gravarFotos(buffers) {
   if (!buffers.length) return [];
   const [ano, mes] = hojeBrasilia().toISOString().slice(0, 7).split("-");

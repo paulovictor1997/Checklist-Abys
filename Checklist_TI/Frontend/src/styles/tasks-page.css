@@ -1,16 +1,13 @@
-/* Task list (home page). */
 .tasks-page {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-/* Page changes scroll to the tabs: leave room for the fixed navbar. */
 .tasks-page .tabs {
   scroll-margin-top: calc(var(--navbar-height) + 16px);
 }
 
-/* The page header keeps its own bottom margin elsewhere; here the gap does it. */
 .tasks-page .page-header {
   margin-bottom: 4px;
 }
@@ -23,7 +20,6 @@
   transition: opacity var(--transition-fast);
 }
 
-/* A new request is running: the old list stays, faded, until the new one arrives. */
 .tasks-page__panel--loading .tasks-page__list,
 .tasks-page__panel--loading .pagination {
   opacity: 0.55;

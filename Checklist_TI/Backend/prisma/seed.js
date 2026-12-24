@@ -1,6 +1,3 @@
-// Cria o administrador principal inicial (ordem de construção, etapa 1).
-// Rodar com: npx prisma db seed
-// A senha temporária aparece uma única vez neste terminal e vale 48 horas.
 import { prisma } from "../src/lib/prisma.js";
 import { prepararSenhaTemporaria } from "../src/utils/senhas.js";
 

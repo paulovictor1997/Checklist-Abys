@@ -1,4 +1,3 @@
-/* Small labels: priority, status and "Atrasada". */
 .badge {
   display: inline-flex;
   flex-shrink: 0;
@@ -38,7 +37,6 @@
   border-color: currentColor;
 }
 
-/* Situation of a user (inactive keeps the neutral color). */
 .situation-badge--active {
   color: var(--color-success);
   border-color: currentColor;
@@ -55,7 +53,6 @@
   border-color: currentColor;
 }
 
-/* Kind of action in the log (access keeps the neutral color). */
 .action-badge--tarefas {
   color: var(--color-in-progress);
   border-color: currentColor;

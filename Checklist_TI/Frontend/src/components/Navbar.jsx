@@ -12,21 +12,17 @@ function linkClass(isActive) {
   return isActive ? 'navbar__link navbar__link--active' : 'navbar__link'
 }
 
-// Fixed top bar: menu on the left, user menu and theme button on the right.
-// On phones and small tablets the menu drops from a menu button (CSS decides when).
 export function Navbar() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const { isOpen, toggle, containerRef, triggerRef } = useDropdown()
   const menuId = useId()
   const isAdmin = user.perfil === ROLES.ADMIN
-  // "Tarefas" stays active inside a task too (/tarefas/12, /tarefas/nova).
   const isTasksArea = pathname === '/' || pathname.startsWith('/tarefas')
 
   return (
     <header className="navbar">
       <div className="navbar__inner">
-        {/* The brand sits between the button and the links, so the group wraps all three. */}
         <div className="navbar__start" ref={containerRef}>
           <button
             ref={triggerRef}

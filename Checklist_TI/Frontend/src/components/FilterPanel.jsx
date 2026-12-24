@@ -4,13 +4,6 @@ import { Button } from './Button'
 import { SearchField } from './SearchField'
 import '../styles/filter-panel.css'
 
-// Card with the search and the filters of a list. On phones the filters fold behind a button.
-//   search:      props of the SearchField
-//   onSearch:    Enter in the search field
-//   sort:        optional field beside the search
-//   children:    the filter fields
-//   footer:      optional extra content beside "Limpar filtros"
-//   activeCount: how many filters are in use
 export function FilterPanel({ id, search, onSearch, sort, children, footer, activeCount, onClear }) {
   const [open, setOpen] = useState(false)
   const fieldsId = `${id}-panel`
@@ -44,10 +37,7 @@ export function FilterPanel({ id, search, onSearch, sort, children, footer, acti
         </Button>
       </div>
 
-      <div
-        id={fieldsId}
-        className={open ? 'filter-panel__fields filter-panel__fields--open' : 'filter-panel__fields'}
-      >
+      <div id={fieldsId} className={open ? 'filter-panel__fields filter-panel__fields--open' : 'filter-panel__fields'}>
         {children}
         {(footer || activeCount > 0) && (
           <div className="filter-panel__footer">

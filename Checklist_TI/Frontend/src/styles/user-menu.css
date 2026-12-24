@@ -54,7 +54,6 @@
   box-shadow: var(--shadow-raised);
 }
 
-/* display:flex above would win over the hidden attribute. */
 .user-menu__panel[hidden] {
   display: none;
 }
@@ -105,7 +104,6 @@
   color: var(--color-error);
 }
 
-/* Phones: the first name hides, the icon and arrow stay (the panel still shows the full name). */
 @media (max-width: 599px) {
   .user-menu__trigger {
     padding: 0 8px;
@@ -115,7 +113,6 @@
     display: none;
   }
 
-  /* The button isn't at the edge: the panel follows the screen, not the button. */
   .user-menu__panel {
     position: fixed;
     top: calc(var(--navbar-height) + 4px);

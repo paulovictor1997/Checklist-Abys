@@ -1,4 +1,3 @@
-// Inicia a API. Desenvolvimento: npm run dev | Produção: npm start (via PM2 na etapa 10).
 import fs from "node:fs/promises";
 import { app } from "./app.js";
 import { config } from "./config.js";
@@ -6,7 +5,6 @@ import { smtpConfigurado } from "./lib/email.js";
 import { prisma } from "./lib/prisma.js";
 import { fecharPoolSessao } from "./lib/sessao.js";
 
-// A pasta de fotos precisa existir e aceitar gravação antes de a API começar a receber envios.
 try {
   await fs.mkdir(config.pastaFotos, { recursive: true });
   await fs.access(config.pastaFotos, fs.constants.W_OK);
@@ -16,7 +14,6 @@ try {
   process.exit(1);
 }
 
-// No Express 5, um erro ao abrir a porta (ex.: porta em uso) chega neste callback.
 const servidor = app.listen(config.porta, (erro) => {
   if (erro) {
     console.error(
@@ -39,7 +36,6 @@ async function encerrar(sinal) {
     await Promise.allSettled([prisma.$disconnect(), fecharPoolSessao()]);
     process.exit(0);
   });
-  // Se algo travar, sai mesmo assim depois de 10 segundos.
   setTimeout(() => process.exit(1), 10_000).unref();
 }
 

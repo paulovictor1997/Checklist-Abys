@@ -1,9 +1,6 @@
 import { FiAlertCircle } from 'react-icons/fi'
 import '../styles/forms.css'
 
-// A group of choices (radios or checkboxes) under one label, with the same look as
-// FormField: label on top, asterisk on required, help and error below.
-// The <legend> names the group for screen readers; help and error are tied to it.
 export function FieldsetField({ id, label, required = false, help, error, children }) {
   const helpId = help ? `${id}-help` : null
   const errorId = error ? `${id}-error` : null

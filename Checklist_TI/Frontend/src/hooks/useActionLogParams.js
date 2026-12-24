@@ -2,8 +2,6 @@ import { useCallback, useMemo } from 'react'
 import { LOG_CATEGORY_LABELS, LOG_ENTRIES_PER_PAGE, LOG_SEARCH_MAX_LENGTH } from '../constants/action-log'
 import { readDay, readPage, useAddressParams } from './useAddressParams'
 
-// The action log keeps its filters and page in the address (see useAddressParams).
-// Address keys: busca, pessoa (user id), categoria, acao, de, ate, pagina
 const FILTER_KEYS = ['busca', 'pessoa', 'categoria', 'acao', 'de', 'ate']
 
 function readParams(searchParams) {
@@ -20,16 +18,14 @@ function readParams(searchParams) {
 }
 
 export function countActiveLogFilters(params) {
-  return [params.search.trim(), params.person, params.category, params.action, params.from, params.to].filter(
-    Boolean,
-  ).length
+  return [params.search.trim(), params.person, params.category, params.action, params.from, params.to].filter(Boolean)
+    .length
 }
 
 export function isRangeInverted(params) {
   return Boolean(params.from && params.to && params.from > params.to)
 }
 
-// Query string of GET /api/registro for these params.
 export function buildLogQuery(params) {
   const query = new URLSearchParams()
   if (params.search.trim()) query.set('busca', params.search.trim())
@@ -47,10 +43,7 @@ export function useActionLogParams() {
   const { searchParams, update } = useAddressParams()
   const params = useMemo(() => readParams(searchParams), [searchParams])
 
-  const clearFilters = useCallback(
-    () => update(Object.fromEntries(FILTER_KEYS.map((key) => [key, '']))),
-    [update],
-  )
+  const clearFilters = useCallback(() => update(Object.fromEntries(FILTER_KEYS.map((key) => [key, '']))), [update])
 
   return { params, update, clearFilters }
 }

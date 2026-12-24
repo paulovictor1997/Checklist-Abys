@@ -5,7 +5,6 @@ import { Button } from './Button'
 import { Spinner } from './Spinner'
 import '../styles/task-steps.css'
 
-// Most steps a task can have (backend, MAXIMO_ETAPAS).
 const MAX_STEPS = 100
 
 function StepRow({ step, canEdit, disabled, pending, onToggle, onRename, onRemove }) {
@@ -40,7 +39,6 @@ function StepRow({ step, canEdit, disabled, pending, onToggle, onRename, onRemov
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${inputId}-error` : undefined}
             maxLength={TASK_LIMITS.step}
-            // The user just asked to edit this line: the cursor goes there.
             autoFocus
             value={text}
             onChange={(event) => {
@@ -130,9 +128,6 @@ function StepRow({ step, canEdit, disabled, pending, onToggle, onRename, onRemov
   )
 }
 
-// Steps of the task with the progress. Editors check them off, rename, remove and add.
-// pendingId: the step being saved ('new' while adding one).
-// onToggle / onRename / onAdd return true when the change was saved.
 export function TaskSteps({ steps, progress, canEdit, disabled, pendingId, onToggle, onRename, onRemove, onAdd }) {
   const [newText, setNewText] = useState('')
   const [addError, setAddError] = useState('')
@@ -144,7 +139,6 @@ export function TaskSteps({ steps, progress, canEdit, disabled, pendingId, onTog
     const value = newText.trim()
     if (!value) return setAddError('Escreva a etapa antes de adicionar.')
     const ok = await onAdd(value)
-    // The field stays focused, to type the next step right away.
     if (ok) setNewText('')
   }
 
@@ -213,7 +207,12 @@ export function TaskSteps({ steps, progress, canEdit, disabled, pendingId, onTog
               setAddError('')
             }}
           />
-          <Button type="submit" variant="secondary" loading={pendingId === 'new'} disabled={full || (disabled && pendingId !== 'new')}>
+          <Button
+            type="submit"
+            variant="secondary"
+            loading={pendingId === 'new'}
+            disabled={full || (disabled && pendingId !== 'new')}
+          >
             {pendingId !== 'new' && <FiPlus aria-hidden="true" />}
             Adicionar
           </Button>

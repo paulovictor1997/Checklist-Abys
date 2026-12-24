@@ -1,11 +1,3 @@
-// Gestão de usuários: somente Administrador. Rotas sob /api/usuarios.
-//
-// Regras (documentação, "Perfis" e "Usuários"):
-//   - Usuários não são apagados, apenas desativados, para manter o histórico.
-//   - Só o administrador principal altera a senha, o perfil ou a situação de outros administradores.
-//   - O administrador principal não pode ser desativado nem perder o perfil de Administrador.
-//   - Ninguém desativa, rebaixa ou redefine a senha de si mesmo por aqui
-//     (a própria senha é trocada em /api/auth/alterar-senha).
 import { Router } from "express";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
@@ -24,7 +16,6 @@ const NOME_PERFIL = { ADMIN: "Administrador", TECNICO: "Técnico", CONSULTA: "Co
 const REGEX_LOGIN = /^[a-z0-9._-]{3,30}$/;
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// ── Validação dos campos ─────────────────────────────────────────────────────
 function validarNome(nome) {
   const valor = typeof nome === "string" ? nome.trim().replace(/\s+/g, " ") : "";
   if (!valor) throw dadosInvalidos("Informe o nome.");
@@ -53,7 +44,6 @@ function validarPerfil(perfil) {
   return perfil;
 }
 
-// ── Permissões sobre o usuário-alvo ──────────────────────────────────────────
 async function buscarAlvo(id) {
   const alvo = await prisma.usuario.findUnique({ where: { id }, select: CAMPOS_PUBLICOS_USUARIO });
   if (!alvo) throw naoEncontrado("Usuário não encontrado.");
@@ -70,7 +60,6 @@ function exigirPrincipalSeAlvoAdmin(ator, alvo) {
   }
 }
 
-// Login ou e-mail repetido: verificado antes e também pelo índice único do banco.
 async function verificarDuplicidade({ login, email }, ignorarId = null) {
   const condicoes = [];
   if (login) condicoes.push({ login });
@@ -84,9 +73,6 @@ async function verificarDuplicidade({ login, email }, ignorarId = null) {
   if (existente?.email === email) throw conflito("Já existe um usuário com este e-mail.");
 }
 
-// Decisão de 17/12/2026: quem é responsável ou está na equipe de tarefas em aberto
-// (A fazer ou Em andamento) não pode ser desativado nem passar para Consulta.
-// O Administrador transfere as tarefas (ou tira a pessoa da equipe) antes.
 async function exigirSemTarefasEmAberto(alvo, acao) {
   const emAberto = { status: { in: ["A_FAZER", "EM_ANDAMENTO"] } };
   const [comoResponsavel, naEquipe] = await Promise.all([
@@ -97,7 +83,8 @@ async function exigirSemTarefasEmAberto(alvo, acao) {
 
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   const partes = [];
-  if (comoResponsavel) partes.push(`é responsável por ${plural(comoResponsavel, "tarefa em aberto", "tarefas em aberto")}`);
+  if (comoResponsavel)
+    partes.push(`é responsável por ${plural(comoResponsavel, "tarefa em aberto", "tarefas em aberto")}`);
   if (naEquipe) partes.push(`está na equipe de ${plural(naEquipe, "tarefa em aberto", "tarefas em aberto")}`);
   throw new ErroHttp(
     409,
@@ -114,7 +101,6 @@ function tratarUnicidade(erro) {
   throw erro;
 }
 
-// ── Listar ───────────────────────────────────────────────────────────────────
 rotasUsuarios.get("/", async (_req, res) => {
   const usuarios = await prisma.usuario.findMany({
     select: CAMPOS_PUBLICOS_USUARIO,
@@ -123,12 +109,10 @@ rotasUsuarios.get("/", async (_req, res) => {
   res.json({ usuarios });
 });
 
-// ── Detalhe ──────────────────────────────────────────────────────────────────
 rotasUsuarios.get("/:id", async (req, res) => {
   res.json({ usuario: await buscarAlvo(req.params.id) });
 });
 
-// ── Cadastrar (o sistema gera a senha temporária) ────────────────────────────
 rotasUsuarios.post("/", async (req, res) => {
   const dados = {
     nome: validarNome(req.body?.nome),
@@ -159,11 +143,9 @@ rotasUsuarios.post("/", async (req, res) => {
     })
     .catch(tratarUnicidade);
 
-  // A senha temporária vai só nesta resposta: o Administrador a vê uma única vez.
   res.status(201).json({ usuario, senhaTemporaria: senha });
 });
 
-// ── Editar nome, e-mail e perfil ─────────────────────────────────────────────
 rotasUsuarios.patch("/:id", async (req, res) => {
   const ator = req.usuario;
   const alvo = await buscarAlvo(req.params.id);
@@ -174,7 +156,6 @@ rotasUsuarios.patch("/:id", async (req, res) => {
   if (req.body?.email !== undefined) dados.email = validarEmail(req.body.email);
   if (req.body?.perfil !== undefined) dados.perfil = validarPerfil(req.body.perfil);
 
-  // Só o que mudou de fato.
   for (const campo of Object.keys(dados)) {
     if (dados[campo] === alvo[campo]) delete dados[campo];
   }
@@ -216,7 +197,6 @@ rotasUsuarios.patch("/:id", async (req, res) => {
   res.json({ usuario });
 });
 
-// ── Redefinir senha (gera nova senha temporária) ─────────────────────────────
 rotasUsuarios.post("/:id/redefinir-senha", async (req, res) => {
   const ator = req.usuario;
   const alvo = await buscarAlvo(req.params.id);
@@ -228,7 +208,7 @@ rotasUsuarios.post("/:id/redefinir-senha", async (req, res) => {
   const usuario = await prisma.$transaction(async (tx) => {
     const atualizado = await tx.usuario.update({
       where: { id: alvo.id },
-      data: dados, // também zera as tentativas e desbloqueia
+      data: dados,
       select: CAMPOS_PUBLICOS_USUARIO,
     });
     await registrarAcao(
@@ -243,13 +223,11 @@ rotasUsuarios.post("/:id/redefinir-senha", async (req, res) => {
     );
     return atualizado;
   });
-  // A senha antiga deixou de valer: encerra as sessões abertas com ela.
   await encerrarSessoesDoUsuario(alvo.id);
 
   res.json({ usuario, senhaTemporaria: senha });
 });
 
-// ── Desbloquear, desativar e reativar ────────────────────────────────────────
 function rotaDeSituacao(caminho, { validar, dados, acao, descricao, encerrarSessoes = false }) {
   rotasUsuarios.post(caminho, async (req, res) => {
     const ator = req.usuario;
@@ -294,7 +272,6 @@ rotaDeSituacao("/:id/desativar", {
   dados: { ativo: false },
   acao: "USUARIO_DESATIVADO",
   descricao: (alvo) => `Usuário "${alvo.login}" desativado.`,
-  // Documentação: ao desativar um usuário, o backend apaga as sessões dele na hora.
   encerrarSessoes: true,
 });
 

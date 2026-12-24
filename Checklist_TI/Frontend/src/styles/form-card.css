@@ -1,5 +1,3 @@
-/* Forms of the internal pages (documentation): centered card with rounded corners,
-   sections separated by a line. Reused by "Nova tarefa" in stage 8.3. */
 .form-card {
   display: flex;
   flex-direction: column;
@@ -58,7 +56,6 @@
     padding: 20px;
   }
 
-  /* Stacked on phones, with the main button on top. */
   .form-card__actions {
     flex-direction: column-reverse;
   }

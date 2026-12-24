@@ -1,6 +1,3 @@
-// Envio de e-mail com Nodemailer.
-// Enquanto o SMTP não estiver configurado (SMTP_HOST vazio no .env), a mensagem
-// é mostrada no console do backend, para o fluxo poder ser testado sem servidor de e-mail.
 import nodemailer from "nodemailer";
 import { config } from "../config.js";
 

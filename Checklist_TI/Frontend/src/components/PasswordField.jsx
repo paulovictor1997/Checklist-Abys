@@ -2,8 +2,6 @@ import { useState } from 'react'
 import { FiEye, FiEyeOff } from 'react-icons/fi'
 import { FormField } from './FormField'
 
-// Password field with a button that shows what was typed (useful on phones,
-// where a typo is easy and invisible). Other props go straight to the <input>.
 export function PasswordField({ id, label, required, help, error, ...inputProps }) {
   const [isVisible, setIsVisible] = useState(false)
 

@@ -1,4 +1,3 @@
-/* List of users (UserTable.jsx). Computer: table. Tablet and phone: one card per user. */
 .user-table {
   width: 100%;
   border-collapse: separate;
@@ -85,13 +84,13 @@
 
 @media (min-width: 1024px) {
   .user-table__actions-cell {
-    width: 424px; /* three buttons on one line */
+    width: 424px;
   }
 }
 
 @media (min-width: 1240px) {
   .user-table__actions-cell {
-    width: 536px; /* four buttons on one line */
+    width: 536px;
   }
 }
 
@@ -104,7 +103,6 @@
     border: 0;
   }
 
-  /* The cards explain themselves; screen readers still get the column names. */
   .user-table__head {
     position: absolute;
     width: 1px;
@@ -146,7 +144,6 @@
   }
 }
 
-/* Phones: the buttons share the width, two per line. */
 @media (max-width: 599px) {
   .user-table__button {
     flex: 1 1 calc(50% - 4px);

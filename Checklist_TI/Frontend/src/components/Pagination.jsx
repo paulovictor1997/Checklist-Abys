@@ -2,7 +2,6 @@ import { FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 import { Button } from './Button'
 import '../styles/pagination.css'
 
-// "Anterior / Página X de Y / Próxima". Hidden when everything fits in one page.
 export function Pagination({ page, totalPages, onChange, label = 'Páginas' }) {
   if (totalPages <= 1) return null
 

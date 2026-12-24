@@ -1,10 +1,6 @@
 import { FiAlertCircle } from 'react-icons/fi'
 import '../styles/forms.css'
 
-// Frame of one form field, following the documentation: label above, asterisk on
-// required fields, help text below. The error replaces nothing: it shows under the help.
-// `children` receives the attributes the input needs to be tied to its texts
-// (aria-describedby and aria-invalid), so screen readers announce them.
 export function FormField({ id, label, required = false, help, error, children }) {
   const helpId = help ? `${id}-help` : null
   const errorId = error ? `${id}-error` : null

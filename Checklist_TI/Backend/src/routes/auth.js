@@ -1,16 +1,8 @@
-// Autenticação: login, sair, senha definitiva, alterar a própria senha e recuperação por e-mail.
-// Rotas sob /api/auth.
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { config } from "../config.js";
 import { enviarEmailRecuperacao } from "../lib/email.js";
-import {
-  NOME_COOKIE,
-  destruirSessao,
-  encerrarSessoesDoUsuario,
-  regenerarSessao,
-  salvarSessao,
-} from "../lib/sessao.js";
+import { NOME_COOKIE, destruirSessao, encerrarSessoesDoUsuario, regenerarSessao, salvarSessao } from "../lib/sessao.js";
 import { exigirLogin, exigirLoginParcial } from "../middlewares/autenticacao.js";
 import { limiteAlterarSenha, limiteEsqueciSenha, limiteLogin, limiteToken } from "../middlewares/limites.js";
 import { registrarAcao } from "../services/registro.js";
@@ -39,7 +31,6 @@ function respostaUsuario(usuario, req) {
   return { usuario: publico, trocarSenha: Boolean(req.session.trocarSenha) };
 }
 
-// ── Login ────────────────────────────────────────────────────────────────────
 rotasAuth.post("/login", limiteLogin, async (req, res) => {
   const login = texto(req.body?.login).toLowerCase();
   const senha = typeof req.body?.senha === "string" ? req.body.senha : "";
@@ -47,7 +38,6 @@ rotasAuth.post("/login", limiteLogin, async (req, res) => {
 
   const usuario = await prisma.usuario.findUnique({ where: { login } });
 
-  // Login inexistente ou usuário desativado: mesma mensagem e mesmo tempo de uma senha errada.
   if (!usuario || !usuario.ativo) {
     await conferirSenhaFalsa(senha);
     throw new ErroHttp(401, MENSAGEM_LOGIN_INVALIDO, "LOGIN_INVALIDO");
@@ -63,7 +53,6 @@ rotasAuth.post("/login", limiteLogin, async (req, res) => {
     });
 
     if (tentativasErradas >= MAXIMO_TENTATIVAS) {
-      // updateMany com bloqueado: false garante um único registro mesmo com tentativas simultâneas.
       const { count } = await prisma.usuario.updateMany({
         where: { id: usuario.id, bloqueado: false },
         data: { bloqueado: true },
@@ -90,8 +79,6 @@ rotasAuth.post("/login", limiteLogin, async (req, res) => {
     );
   }
 
-  // Senha temporária vale um único acesso: ela expira agora, e a sessão aberta
-  // só permite criar a senha definitiva.
   await prisma.usuario.update({
     where: { id: usuario.id },
     data: {
@@ -100,7 +87,6 @@ rotasAuth.post("/login", limiteLogin, async (req, res) => {
     },
   });
 
-  // Nova sessão a cada login (evita fixação de sessão).
   await regenerarSessao(req);
   req.session.usuarioId = usuario.id;
   req.session.trocarSenha = usuario.senhaTemporaria;
@@ -117,22 +103,19 @@ rotasAuth.post("/login", limiteLogin, async (req, res) => {
   res.json(respostaUsuario(usuario, req));
 });
 
-// ── Sair ─────────────────────────────────────────────────────────────────────
 rotasAuth.post("/logout", async (req, res) => {
   if (req.session) await destruirSessao(req);
   res.clearCookie(NOME_COOKIE);
   res.status(204).end();
 });
 
-// ── Quem sou eu ──────────────────────────────────────────────────────────────
 rotasAuth.get("/me", exigirLoginParcial, (req, res) => {
   res.json(respostaUsuario(req.usuario, req));
 });
 
-// ── Senha definitiva (depois de entrar com a senha temporária) ───────────────
 rotasAuth.post("/nova-senha", exigirLoginParcial, async (req, res) => {
   if (!req.session.trocarSenha) {
-    throw new ErroHttp(400, "A sua senha já é definitiva. Use \"Alterar minha senha\".", "TROCA_NAO_PENDENTE");
+    throw new ErroHttp(400, 'A sua senha já é definitiva. Use "Alterar minha senha".', "TROCA_NAO_PENDENTE");
   }
   const { novaSenha, confirmacao } = req.body ?? {};
   validarNovaSenha({ novaSenha, confirmacao, login: req.usuario.login });
@@ -164,7 +147,6 @@ rotasAuth.post("/nova-senha", exigirLoginParcial, async (req, res) => {
   res.json(respostaUsuario({ ...req.usuario, senhaTemporaria: false, senhaExpiraEm: null }, req));
 });
 
-// ── Alterar a própria senha (usuário logado) ─────────────────────────────────
 rotasAuth.post("/alterar-senha", limiteAlterarSenha, exigirLogin, async (req, res) => {
   const { senhaAtual, novaSenha, confirmacao } = req.body ?? {};
   if (typeof senhaAtual !== "string" || !senhaAtual) throw dadosInvalidos("Informe a senha atual.");
@@ -183,7 +165,6 @@ rotasAuth.post("/alterar-senha", limiteAlterarSenha, exigirLogin, async (req, re
     where: { id: req.usuario.id },
     data: { senhaHash: await gerarHashSenha(novaSenha) },
   });
-  // Mantém esta sessão e encerra as abertas em outros computadores.
   await encerrarSessoesDoUsuario(req.usuario.id, req.sessionID);
 
   await registrarAcao({
@@ -197,7 +178,6 @@ rotasAuth.post("/alterar-senha", limiteAlterarSenha, exigirLogin, async (req, re
   res.status(204).end();
 });
 
-// ── Recuperação por e-mail: pedido do link ───────────────────────────────────
 rotasAuth.post("/esqueci-senha", limiteEsqueciSenha, async (req, res) => {
   const email = texto(req.body?.email).toLowerCase();
   if (!email) throw dadosInvalidos("Informe o e-mail.");
@@ -207,7 +187,6 @@ rotasAuth.post("/esqueci-senha", limiteEsqueciSenha, async (req, res) => {
   if (usuario?.ativo) {
     const { token, tokenHash } = gerarTokenRecuperacao();
     await prisma.$transaction([
-      // Um link novo invalida os anteriores que ainda não foram usados.
       prisma.tokenRecuperacao.updateMany({
         where: { usuarioId: usuario.id, usadoEm: null },
         data: { usadoEm: new Date() },
@@ -222,18 +201,14 @@ rotasAuth.post("/esqueci-senha", limiteEsqueciSenha, async (req, res) => {
     ]);
 
     const link = `${config.portalUrl}/redefinir-senha?token=${token}`;
-    // Envio sem esperar a resposta do servidor de e-mail: assim o tempo de resposta
-    // não revela se o e-mail existe. Falhas vão para o log do backend.
     enviarEmailRecuperacao({ para: usuario.email, nome: usuario.nome, link }).catch((erro) =>
       console.error(`Falha ao enviar o e-mail de recuperação para o usuário ${usuario.login}:`, erro.message),
     );
   }
 
-  // Sempre a mesma resposta, para não revelar quais e-mails estão cadastrados.
   res.json({ mensagem: MENSAGEM_RECUPERACAO });
 });
 
-// Busca um token válido (não usado, no prazo e de usuário ativo).
 async function buscarTokenValido(token) {
   if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return null;
   const registro = await prisma.tokenRecuperacao.findUnique({
@@ -247,13 +222,11 @@ async function buscarTokenValido(token) {
 const linkInvalido = () =>
   new ErroHttp(400, "Este link é inválido, expirou ou já foi usado. Peça um novo link.", "LINK_INVALIDO");
 
-// ── Recuperação por e-mail: conferir o link antes de mostrar o formulário ────
 rotasAuth.get("/redefinir-senha/validar", limiteToken, async (req, res) => {
   if (!(await buscarTokenValido(req.query.token))) throw linkInvalido();
   res.json({ valido: true });
 });
 
-// ── Recuperação por e-mail: criar a nova senha ───────────────────────────────
 rotasAuth.post("/redefinir-senha", limiteToken, async (req, res) => {
   const { token, novaSenha, confirmacao } = req.body ?? {};
   const registro = await buscarTokenValido(token);
@@ -267,14 +240,12 @@ rotasAuth.post("/redefinir-senha", limiteToken, async (req, res) => {
 
   const novoHash = await gerarHashSenha(novaSenha);
   await prisma.$transaction(async (tx) => {
-    // Marca o token como usado só se ninguém o usou no meio tempo.
     const { count } = await tx.tokenRecuperacao.updateMany({
       where: { id: registro.id, usadoEm: null },
       data: { usadoEm: new Date() },
     });
     if (count !== 1) throw linkInvalido();
 
-    // O bloqueio por tentativas continua: só um administrador desbloqueia.
     await tx.usuario.update({
       where: { id: usuario.id },
       data: { senhaHash: novoHash, senhaTemporaria: false, senhaExpiraEm: null, tentativasErradas: 0 },

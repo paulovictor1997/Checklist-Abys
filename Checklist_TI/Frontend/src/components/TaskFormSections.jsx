@@ -17,12 +17,6 @@ const PRIORITY_ICONS = {
 
 const withInactive = (person) => (person.ativo === false ? `${person.nome} (inativo)` : person.nome)
 
-// The "Identificação" and "Planejamento" sections of the task form, used by
-// "Nova tarefa" and by "Editar detalhes" on the task page.
-//
-// people: who can be chosen (null while loading). keepPeople: people the task already
-// has who may be out of that list now (deactivated): they stay visible, so editing
-// other fields doesn't drop them by accident.
 export function TaskFormSections({ values, errors, setField, people, peopleError, keepPeople = [] }) {
   const available = people ?? []
   const extra = keepPeople.filter((p) => !available.some((a) => a.id === p.id))
@@ -30,8 +24,11 @@ export function TaskFormSections({ values, errors, setField, people, peopleError
 
   function changeResponsible(id) {
     setField('responsibleId', id)
-    // The responsible is never repeated in the team.
-    if (values.team.includes(id)) setField('team', values.team.filter((p) => p !== id))
+    if (values.team.includes(id))
+      setField(
+        'team',
+        values.team.filter((p) => p !== id),
+      )
   }
 
   function toggleTeam(id, checked) {
@@ -42,12 +39,10 @@ export function TaskFormSections({ values, errors, setField, people, peopleError
     ? [
         { value: '', label: 'Escolha…' },
         ...available.map((p) => ({ value: p.id, label: p.nome })),
-        // Someone deactivated stays as the current choice, but can't be picked again.
         ...extra.filter((p) => p.id === values.responsibleId).map((p) => ({ value: p.id, label: withInactive(p) })),
       ]
     : [{ value: values.responsibleId, label: peopleError ? 'Lista indisponível' : 'Carregando…' }]
 
-  // Team: everyone except the responsible; someone out of the list only while still checked.
   const teamCandidates = everyone.filter(
     (p) => p.id !== values.responsibleId && (available.includes(p) || values.team.includes(p.id)),
   )

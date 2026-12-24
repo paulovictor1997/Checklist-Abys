@@ -16,8 +16,6 @@ import '../styles/form-card.css'
 import '../styles/page.css'
 import '../styles/task-form.css'
 
-// "Nova tarefa" (Administrador and Técnico): form in three sections, as in the
-// documentation (Identificação, Planejamento, Etapas). Saving opens the task page.
 export function NewTaskPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -26,10 +24,8 @@ export function NewTaskPage() {
       title: '',
       description: '',
       store: '',
-      // The person creating the task is the most common responsible.
       responsibleId: user.id,
       team: [],
-      // Same default as the backend; the user can change it.
       priority: PRIORITY.MEDIUM,
       deadline: '',
     },
@@ -49,7 +45,6 @@ export function NewTaskPage() {
 
   function showFormError(message) {
     setError(message)
-    // Bring the message into view: the button that sent the form is at the bottom.
     requestAnimationFrame(() => messageRef.current?.focus())
   }
 
@@ -64,7 +59,6 @@ export function NewTaskPage() {
         ...taskFieldsPayload(values),
         etapas: steps.map((s) => s.text.trim()).filter(Boolean),
       })
-      // Replace: "Voltar" on the task page goes to the list, not back to an empty form.
       navigate(`/tarefas/${tarefa.numero}`, { replace: true, state: { notice: 'Tarefa criada.' } })
     } catch (requestError) {
       setIsSubmitting(false)
@@ -108,8 +102,8 @@ export function NewTaskPage() {
         <div className="form-card__section">
           <h2 className="form-card__section-title">Etapas</h2>
           <p className="form-card__section-description">
-            Opcional. Os passos para concluir a tarefa: na página da tarefa, cada um pode ser
-            marcado como feito. Também dá para incluir etapas depois.
+            Opcional. Os passos para concluir a tarefa: na página da tarefa, cada um pode ser marcado como feito. Também
+            dá para incluir etapas depois.
           </p>
           <StepsEditor
             steps={steps}

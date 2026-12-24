@@ -10,15 +10,9 @@ import '../styles/auth-card.css'
 
 const FIELD_IDS = { newPassword: 'new-password', confirmation: 'confirm-password' }
 
-// "Criar nova senha" for whoever logged in with a temporary password.
-// The temporary password has already been used up by the login, so leaving
-// without creating the new one means asking an administrator for another.
 export function CreatePasswordPage() {
   const { user, updateSession, logout } = useAuth()
-  const { values, errors, setField, showErrors } = useFormFields(
-    { newPassword: '', confirmation: '' },
-    FIELD_IDS,
-  )
+  const { values, errors, setField, showErrors } = useFormFields({ newPassword: '', confirmation: '' }, FIELD_IDS)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -34,7 +28,6 @@ export function CreatePasswordPage() {
         novaSenha: values.newPassword,
         confirmacao: values.confirmation,
       })
-      // trocarSenha is now false: PasswordChangeRoute takes the user to the tasks.
       updateSession(data)
     } catch (requestError) {
       setError(requestError.message)
@@ -61,8 +54,7 @@ export function CreatePasswordPage() {
         <FiLock aria-hidden="true" className="auth-card__logo" />
         <h1 className="auth-card__title">Criar nova senha</h1>
         <p className="auth-card__subtitle">
-          Olá, {user.nome}. Você entrou com uma senha temporária: crie agora a sua senha
-          definitiva para continuar.
+          Olá, {user.nome}. Você entrou com uma senha temporária: crie agora a sua senha definitiva para continuar.
         </p>
       </header>
 
@@ -73,28 +65,9 @@ export function CreatePasswordPage() {
       )}
 
       <form className="auth-card__form" onSubmit={handleSubmit} noValidate>
-        {/* Lets the browser's password manager save the new password under the right user. */}
-        <input
-          type="text"
-          name="username"
-          autoComplete="username"
-          value={user.login}
-          readOnly
-          hidden
-        />
-        <NewPasswordFields
-          values={values}
-          errors={errors}
-          onChange={setField}
-          disabled={isLoggingOut}
-          autoFocus
-        />
-        <Button
-          type="submit"
-          loading={isSubmitting}
-          disabled={isLoggingOut}
-          className="auth-card__submit"
-        >
+        <input type="text" name="username" autoComplete="username" value={user.login} readOnly hidden />
+        <NewPasswordFields values={values} errors={errors} onChange={setField} disabled={isLoggingOut} autoFocus />
+        <Button type="submit" loading={isSubmitting} disabled={isLoggingOut} className="auth-card__submit">
           {isSubmitting ? 'Salvando…' : 'Salvar e entrar'}
         </Button>
       </form>

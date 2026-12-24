@@ -4,8 +4,6 @@ import { Button } from './Button'
 import { Loading } from './Loading'
 import '../styles/session-gate.css'
 
-// Holds the screens until we know whether there is a session,
-// so a logged user never sees the login page blink on startup.
 export function SessionGate({ children }) {
   const { status, retry } = useAuth()
 
@@ -20,8 +18,8 @@ export function SessionGate({ children }) {
           <FiWifiOff aria-hidden="true" className="session-gate__icon" />
           <h1 className="session-gate__title">Servidor indisponível</h1>
           <p className="session-gate__text">
-            Não foi possível falar com o servidor do Checklist TI. Verifique a conexão com a rede
-            interna e tente novamente.
+            Não foi possível falar com o servidor do Checklist TI. Verifique a conexão com a rede interna e tente
+            novamente.
           </p>
           <Button onClick={retry}>Tentar novamente</Button>
         </div>

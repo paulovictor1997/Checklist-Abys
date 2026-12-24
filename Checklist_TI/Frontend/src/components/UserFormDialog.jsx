@@ -32,8 +32,6 @@ function validate({ nome, login, email, perfil }, isNew) {
   return errors
 }
 
-// New user (no `user`) or editing name, email and role. The login never changes.
-// onSave(data) returns null when it worked, or { field?, message } when it didn't.
 export function UserFormDialog({ user, canChangeRole = true, onSave, onClose }) {
   const isNew = !user
   const { values, errors, setField, showErrors } = useFormFields(
@@ -45,7 +43,6 @@ export function UserFormDialog({ user, canChangeRole = true, onSave, onClose }) 
     const failure = await onSave(data)
     if (!failure) return null
     if (failure.field) showErrors({ [failure.field]: failure.message })
-    // A field error already shows under the field; the box only says where to look.
     return failure.field ? 'Confira o campo destacado.' : failure.message
   })
 

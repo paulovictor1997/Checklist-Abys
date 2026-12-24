@@ -5,13 +5,10 @@ function readStoredTheme() {
   try {
     return localStorage.getItem(THEME_STORAGE_KEY) === THEMES.DARK ? THEMES.DARK : THEMES.LIGHT
   } catch {
-    // localStorage unavailable (blocked by the browser): the system keeps working in light.
     return THEMES.LIGHT
   }
 }
 
-// Holds the user's chosen theme. It doesn't paint the page by itself: the layouts do,
-// because login and password pages are always light (see hooks/useDocumentTheme.js).
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(readStoredTheme)
 
@@ -21,7 +18,7 @@ export function ThemeProvider({ children }) {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
-      // Only a visual preference: if it can't be saved, it lasts until the page is reloaded.
+      return
     }
   }, [theme])
 

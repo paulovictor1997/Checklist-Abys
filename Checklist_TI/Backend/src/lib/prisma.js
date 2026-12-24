@@ -1,5 +1,3 @@
-// Instância única do Prisma Client para todo o backend.
-// No Prisma 7 a conexão com o PostgreSQL passa pelo adaptador @prisma/adapter-pg.
 import "../env.js";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";

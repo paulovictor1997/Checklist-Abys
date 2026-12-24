@@ -18,13 +18,10 @@ import { TaskPage } from './pages/TaskPage'
 import { TasksPage } from './pages/TasksPage'
 import { UsersPage } from './pages/UsersPage'
 
-// URLs stay in Portuguese because the user sees them (and the recovery email
-// already links to /redefinir-senha).
 export default function App() {
   return (
     <SessionGate>
       <Routes>
-        {/* No navbar, always light */}
         <Route element={<PublicLayout />}>
           <Route element={<GuestOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />
@@ -33,11 +30,9 @@ export default function App() {
           <Route element={<PasswordChangeRoute />}>
             <Route path="/criar-senha" element={<CreatePasswordPage />} />
           </Route>
-          {/* Open to anyone with the email link, logged in or not. */}
           <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
         </Route>
 
-        {/* Logged in: navbar and the chosen theme */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<TasksPage />} />

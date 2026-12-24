@@ -1,5 +1,3 @@
-// Configuração do Prisma CLI (migrações, seed e geração do client).
-// O Prisma 7 não lê o .env sozinho, por isso o import do dotenv.
 import "dotenv/config";
 import { defineConfig, env } from "prisma/config";
 

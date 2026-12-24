@@ -10,15 +10,11 @@ import '../styles/auth-card.css'
 
 const FIELD_IDS = { loginName: 'login', password: 'password' }
 
-// Errors after which the password is cleared, so the next attempt starts from scratch.
 const CLEAR_PASSWORD_ON = ['LOGIN_INVALIDO', 'SENHA_TEMPORARIA_EXPIRADA']
 
 export function LoginPage() {
   const { login, sessionExpired } = useAuth()
-  const { values, errors, setField, showErrors } = useFormFields(
-    { loginName: '', password: '' },
-    FIELD_IDS,
-  )
+  const { values, errors, setField, showErrors } = useFormFields({ loginName: '', password: '' }, FIELD_IDS)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -35,7 +31,6 @@ export function LoginPage() {
     setIsSubmitting(true)
     try {
       await login(loginName, values.password)
-      // Success: GuestOnlyRoute sends the user on (or to "Criar nova senha").
     } catch (loginError) {
       setError(loginError.message)
       setIsSubmitting(false)

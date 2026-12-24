@@ -11,15 +11,10 @@ const CATEGORY_OPTIONS = [
   ...Object.entries(LOG_CATEGORY_LABELS).map(([value, label]) => ({ value, label })),
 ]
 
-// Keeps a value that came in the address visible when it isn't among the options.
 function withCurrent(options, value, label) {
   return !value || options.some((option) => option.value === value) ? options : [...options, { value, label }]
 }
 
-// Search and filters of the action log. Every change goes to the address through
-// `update` (see useActionLogParams).
-//   people:  every user, inactive ones too (null while loading)
-//   actions: categories with their actions, from GET /registro/acoes (null while loading)
 export function ActionLogFilters({ params, update, clearFilters, activeCount, people, actions }) {
   const commitSearch = useCallback((value) => update({ busca: value }), [update])
   const [search, setSearch, commitSearchNow] = useDebouncedText(params.search, commitSearch)
@@ -47,7 +42,6 @@ export function ActionLogFilters({ params, update, clearFilters, activeCount, pe
   function changeCategory(category) {
     const actionsInCategory = (actions ?? []).find((c) => c.codigo === category)?.acoes ?? []
     const keepsAction = !category || actionsInCategory.some((a) => a.codigo === params.action)
-    // An action of another category would always give an empty list.
     update(keepsAction ? { categoria: category } : { categoria: category, acao: '' })
   }
 

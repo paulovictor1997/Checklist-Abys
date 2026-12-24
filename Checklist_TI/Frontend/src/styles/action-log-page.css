@@ -1,4 +1,3 @@
-/* Action log page (Administrador). */
 .action-log-page {
   display: flex;
   flex-direction: column;
@@ -9,7 +8,6 @@
   margin-bottom: 4px;
 }
 
-/* Page changes scroll here: leave room for the fixed navbar. */
 .action-log-page__results {
   display: flex;
   flex-direction: column;
@@ -17,7 +15,6 @@
   scroll-margin-top: calc(var(--navbar-height) + 16px);
 }
 
-/* A new request is running: the old list stays, faded, until the new one arrives. */
 .action-log-page__results--loading .action-log,
 .action-log-page__results--loading .pagination {
   opacity: 0.55;

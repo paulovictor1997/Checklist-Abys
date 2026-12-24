@@ -1,17 +1,12 @@
-// Senhas e tokens (documentação, seção "Segurança e senhas").
-// Usa crypto do Node: nunca Math.random para senhas ou tokens.
-// Nenhuma senha em texto vai para o banco, para os logs ou para o registro de ações.
 import crypto from "node:crypto";
 import argon2 from "argon2";
 import { dadosInvalidos } from "./erros.js";
 
-// Sem caracteres confusos (0/O, 1/l/I).
 const CARACTERES = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const VALIDADE_SENHA_TEMPORARIA_MS = 48 * 60 * 60 * 1000;
 export const VALIDADE_TOKEN_RECUPERACAO_MS = 30 * 60 * 1000;
 
 export const TAMANHO_MINIMO_SENHA = 8;
-// Limite superior para ninguém enviar um texto enorme só para ocupar o argon2.
 const TAMANHO_MAXIMO_SENHA = 128;
 
 export function gerarSenhaTemporaria(tamanho = 8) {
@@ -34,8 +29,6 @@ export async function conferirSenha(senhaHash, senha) {
   }
 }
 
-// Hash fixo usado quando o login não existe, para a resposta levar o mesmo tempo
-// de uma senha errada e não revelar quais logins existem.
 let hashFalso;
 export async function conferirSenhaFalsa(senha) {
   hashFalso ??= await argon2.hash(crypto.randomBytes(16).toString("hex"));
@@ -43,8 +36,6 @@ export async function conferirSenhaFalsa(senha) {
   return false;
 }
 
-// Campos de usuário para uma nova senha temporária (cadastro ou "Redefinir senha").
-// Retorna a senha em texto, que deve ser mostrada uma única vez ao Administrador.
 export async function prepararSenhaTemporaria() {
   const senha = gerarSenhaTemporaria();
   const dados = {
@@ -63,9 +54,6 @@ export async function definirSenhaTemporaria(prisma, usuarioId) {
   return senha;
 }
 
-// Regras da senha definitiva: mínimo de 8 caracteres, diferente do login,
-// digitada duas vezes. A comparação com a senha anterior/temporária é feita
-// por quem chama, porque depende do hash guardado no banco.
 export function validarNovaSenha({ novaSenha, confirmacao, login }) {
   if (typeof novaSenha !== "string" || typeof confirmacao !== "string") {
     throw dadosInvalidos("Informe a nova senha e a confirmação.");
@@ -84,7 +72,6 @@ export function validarNovaSenha({ novaSenha, confirmacao, login }) {
   }
 }
 
-// Token de recuperação: 32 bytes aleatórios. Só o hash SHA-256 vai para o banco.
 export function gerarTokenRecuperacao() {
   const token = crypto.randomBytes(32).toString("hex");
   return { token, tokenHash: hashToken(token) };

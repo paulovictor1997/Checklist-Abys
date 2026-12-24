@@ -1,6 +1,3 @@
-/* Task form ("Nova tarefa" and "Editar detalhes"): the card and sections come from form-card.css. */
-
-/* Team: checkboxes in two columns (one on phones). */
 .task-form__team {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -12,7 +9,6 @@
   overflow-wrap: anywhere;
 }
 
-/* "Lista de pessoas indisponível" with its retry button. */
 .task-form__people-error {
   display: flex;
   flex-wrap: wrap;

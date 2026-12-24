@@ -3,9 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 let lastId = 0
 
-// Message for the Toast. A page can also receive one from the previous page
-// (navigate(…, { state: { notice: 'Tarefa criada.' } })): it is shown once and then
-// removed from the history entry, so it doesn't come back on reload or "Voltar".
 export function useNotice() {
   const location = useLocation()
   const navigate = useNavigate()

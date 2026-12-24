@@ -1,8 +1,6 @@
-// Rules shared by the "Nova tarefa" form and the "Editar detalhes" form.
 import { PRIORITY } from '../constants/tasks'
 import { isValidDay } from './dates'
 
-// Field ids in screen order (the first one with an error gets the cursor).
 export const TASK_FIELD_IDS = {
   title: 'task-title',
   description: 'task-description',
@@ -24,7 +22,6 @@ export function validateTaskFields(values) {
   return errors
 }
 
-// Backend messages that belong to one field go under it instead of the top of the form.
 export function fieldOfMessage(message) {
   if (message.startsWith('O responsável')) return 'responsibleId'
   if (message.startsWith('Na equipe') || message.startsWith('A equipe')) return 'team'
@@ -32,7 +29,6 @@ export function fieldOfMessage(message) {
   return null
 }
 
-// Form values -> body of POST /api/tarefas and PATCH /api/tarefas/:numero.
 export function taskFieldsPayload(values) {
   return {
     titulo: values.title.trim(),

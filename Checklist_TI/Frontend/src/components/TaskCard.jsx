@@ -51,10 +51,7 @@ function Progress({ done, total }) {
   const complete = done === total
   return (
     <div className="task-card__progress">
-      <span
-        className={complete ? 'task-card__bar task-card__bar--complete' : 'task-card__bar'}
-        aria-hidden="true"
-      >
+      <span className={complete ? 'task-card__bar task-card__bar--complete' : 'task-card__bar'} aria-hidden="true">
         <span style={{ width: `${(done / total) * 100}%` }} />
       </span>
       <p className="task-card__progress-text">
@@ -64,7 +61,6 @@ function Progress({ done, total }) {
   )
 }
 
-// One task in the list. The whole card opens the task (the title link covers it).
 export function TaskCard({ task, today }) {
   const isOpen = OPEN_STATUSES.includes(task.status)
 

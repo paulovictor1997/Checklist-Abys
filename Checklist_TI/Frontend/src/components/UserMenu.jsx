@@ -7,7 +7,6 @@ import { useDropdown } from '../hooks/useDropdown'
 import { Spinner } from './Spinner'
 import '../styles/user-menu.css'
 
-// Name of the logged user; opens "Alterar minha senha" and "Sair".
 export function UserMenu() {
   const { user, logout } = useAuth()
   const { isOpen, toggle, containerRef, triggerRef } = useDropdown()
@@ -20,7 +19,6 @@ export function UserMenu() {
     setIsLoggingOut(true)
     try {
       await logout()
-      // Logged out: ProtectedRoute takes the user to the login page.
     } catch (logoutError) {
       setError(logoutError.message)
       setIsLoggingOut(false)
@@ -53,12 +51,7 @@ export function UserMenu() {
           <FiKey aria-hidden="true" />
           Alterar minha senha
         </Link>
-        <button
-          type="button"
-          className="user-menu__item"
-          onClick={handleLogout}
-          disabled={isLoggingOut}
-        >
+        <button type="button" className="user-menu__item" onClick={handleLogout} disabled={isLoggingOut}>
           {isLoggingOut ? <Spinner /> : <FiLogOut aria-hidden="true" />}
           {isLoggingOut ? 'Saindo…' : 'Sair'}
         </button>

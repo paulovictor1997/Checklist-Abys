@@ -7,11 +7,9 @@ import { Button } from './Button'
 import { Dialog } from './Dialog'
 import '../styles/temporary-password.css'
 
-// Shows a temporary password, the only time anyone sees it: the window closes only by
-// its own button, and the browser asks before reloading the page.
 export function TemporaryPasswordDialog({ user, password, onClose }) {
   const passwordRef = useRef(null)
-  const [copyResult, setCopyResult] = useState('') // '' | copied | failed
+  const [copyResult, setCopyResult] = useState('')
   useLeaveWarning(true)
 
   async function handleCopy() {
@@ -30,7 +28,9 @@ export function TemporaryPasswordDialog({ user, password, onClose }) {
         </div>
         <div>
           <dt>Senha temporária</dt>
-          <dd ref={passwordRef} className="temporary-password__value">{password}</dd>
+          <dd ref={passwordRef} className="temporary-password__value">
+            {password}
+          </dd>
         </div>
       </dl>
       <Button variant="secondary" data-autofocus onClick={handleCopy}>
@@ -46,9 +46,8 @@ export function TemporaryPasswordDialog({ user, password, onClose }) {
         </p>
       )}
       <p className="form-notice">
-        <strong>Esta senha não será mostrada de novo.</strong> Ela vale até{' '}
-        {formatDateTime(user.senhaExpiraEm)} e para um único acesso: ao entrar, a pessoa cria a senha
-        definitiva.
+        <strong>Esta senha não será mostrada de novo.</strong> Ela vale até {formatDateTime(user.senhaExpiraEm)} e para
+        um único acesso: ao entrar, a pessoa cria a senha definitiva.
       </p>
       <div className="dialog__actions">
         <Button onClick={onClose}>Já anotei a senha</Button>

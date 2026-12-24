@@ -1,5 +1,3 @@
-// Sessão com cookie httpOnly guardada no PostgreSQL (express-session + connect-pg-simple).
-// Regras da documentação: cookie httpOnly e SameSite=Lax, expira após 8 horas sem uso.
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -19,12 +17,10 @@ export const middlewareSessao = session({
   store: new PgStore({
     pool,
     tableName: "session",
-    // A tabela já foi criada pela migração do Prisma (model Session).
     createTableIfMissing: false,
   }),
   resave: false,
   saveUninitialized: false,
-  // rolling: cada requisição renova o prazo, então as 8 horas contam a partir do último uso.
   rolling: true,
   cookie: {
     httpOnly: true,
@@ -34,20 +30,17 @@ export const middlewareSessao = session({
   },
 });
 
-// Encerra as sessões abertas de um usuário (ao desativar, redefinir a senha etc.).
-// `exceto` mantém a sessão atual, quando o próprio usuário troca a senha.
 export async function encerrarSessoesDoUsuario(usuarioId, exceto = null) {
-  await pool.query(
-    `DELETE FROM "session" WHERE sess->>'usuarioId' = $1 AND ($2::text IS NULL OR sid <> $2)`,
-    [usuarioId, exceto],
-  );
+  await pool.query(`DELETE FROM "session" WHERE sess->>'usuarioId' = $1 AND ($2::text IS NULL OR sid <> $2)`, [
+    usuarioId,
+    exceto,
+  ]);
 }
 
 export async function fecharPoolSessao() {
   await pool.end();
 }
 
-// Versões em Promise dos métodos de callback do express-session.
 export function regenerarSessao(req) {
   return new Promise((resolve, reject) => req.session.regenerate((e) => (e ? reject(e) : resolve())));
 }

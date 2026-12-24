@@ -1,4 +1,3 @@
-// Regras e formatação das tarefas, usadas pelas rotas de /api/tarefas.
 import { prisma } from "../lib/prisma.js";
 import { urlDaFoto } from "./fotos.js";
 import { formatarDia, hojeBrasilia, lerDia } from "../utils/datas.js";
@@ -11,9 +10,7 @@ export const STATUS_NOME = {
 };
 export const PRIORIDADE_NOME = { ALTA: "Alta", MEDIA: "Média", BAIXA: "Baixa" };
 
-// Status em que a tarefa está "em aberto" (e pode ficar atrasada).
 export const STATUS_ABERTOS = ["A_FAZER", "EM_ANDAMENTO"];
-// Status que se escolhe na linha do tempo da tarefa.
 export const STATUS_DE_FLUXO = ["A_FAZER", "EM_ANDAMENTO", "CONCLUIDA"];
 
 const LIMITES = {
@@ -26,7 +23,6 @@ const LIMITES = {
   equipe: 30,
 };
 
-// ── Validação de campos ──────────────────────────────────────────────────────
 function textoObrigatorio(valor, nomeCampo, maximo) {
   const texto = typeof valor === "string" ? valor.trim() : "";
   if (!texto) throw dadosInvalidos(`Informe ${nomeCampo}.`);
@@ -44,7 +40,6 @@ export const validar = {
     if (!PRIORIDADE_NOME[v]) throw dadosInvalidos("Prioridade inválida. Use ALTA, MEDIA ou BAIXA.");
     return v;
   },
-  // Loja é opcional: vazio vira null.
   loja(v) {
     if (v === null || v === undefined) return null;
     if (typeof v !== "string") throw dadosInvalidos("Loja inválida.");
@@ -58,12 +53,10 @@ export const validar = {
     if (v.length > LIMITES.etapasNaCriacao) {
       throw dadosInvalidos(`A tarefa pode ser criada com no máximo ${LIMITES.etapasNaCriacao} etapas.`);
     }
-    // Linhas em branco do formulário são ignoradas.
     return v.filter((t) => typeof t === "string" && t.trim()).map((t) => validar.etapa(t));
   },
 };
 
-// Responsável: somente usuário ativo com perfil Administrador ou Técnico.
 export async function validarResponsavel(responsavelId, cliente = prisma) {
   if (typeof responsavelId !== "string" || !responsavelId) throw dadosInvalidos("Escolha o responsável.");
   const usuario = await cliente.usuario.findUnique({
@@ -76,10 +69,6 @@ export async function validarResponsavel(responsavelId, cliente = prisma) {
   return usuario;
 }
 
-// Equipe: lista de ids de usuários. Quem entra na equipe segue a mesma regra do responsável
-// (ativo, Administrador ou Técnico). Quem já estava na equipe pode continuar mesmo que
-// tenha sido desativado depois, para a edição de outros campos não falhar por causa disso.
-// O responsável principal nunca aparece repetido na equipe.
 export async function validarEquipe(ids, { responsavelId, atuais = [] }, cliente = prisma) {
   if (ids === undefined || ids === null) return [];
   if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id)) {
@@ -101,8 +90,6 @@ export async function validarEquipe(ids, { responsavelId, atuais = [] }, cliente
   return unicos;
 }
 
-// Ao voltar uma tarefa para um status em aberto, o responsável atual
-// precisa continuar válido (ele pode ter sido desativado depois).
 export function responsavelAindaValido(responsavel) {
   return responsavel.ativo && ["ADMIN", "TECNICO"].includes(responsavel.perfil);
 }
@@ -114,7 +101,6 @@ export const erroResponsavelInvalido = (nome) =>
     "RESPONSAVEL_INVALIDO",
   );
 
-// ── Busca ────────────────────────────────────────────────────────────────────
 export function lerNumero(texto) {
   const numero = Number(texto);
   if (!Number.isInteger(numero) || numero < 1 || numero > 2_147_483_647) {
@@ -146,7 +132,6 @@ export const INCLUDE_LISTA = {
   etapas: { select: { concluida: true } },
 };
 
-// include: null busca só os campos da própria tarefa.
 export async function buscarTarefa(numeroTexto, include = INCLUDE_DETALHE, cliente = prisma) {
   const tarefa = await cliente.tarefa.findUnique({
     where: { numero: lerNumero(numeroTexto) },
@@ -156,16 +141,12 @@ export async function buscarTarefa(numeroTexto, include = INCLUDE_DETALHE, clien
   return tarefa;
 }
 
-// ── Histórico ────────────────────────────────────────────────────────────────
-// Grava uma entrada no histórico e atualiza a data de "última atividade" da tarefa.
-// O histórico não tem rota de edição nem de exclusão: só some se a tarefa for excluída.
 export async function registrarHistorico(tx, { tarefaId, autorId, tipo, texto }) {
   const atualizacao = await tx.atualizacao.create({ data: { tarefaId, autorId, tipo, texto } });
   await tx.tarefa.update({ where: { id: tarefaId }, data: { atualizadoEm: new Date() } });
   return atualizacao;
 }
 
-// ── Formatação para a API ────────────────────────────────────────────────────
 export function estaAtrasada(tarefa, hoje = hojeBrasilia()) {
   return STATUS_ABERTOS.includes(tarefa.status) && tarefa.prazo < hoje;
 }

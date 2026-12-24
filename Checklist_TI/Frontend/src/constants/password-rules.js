@@ -1,13 +1,8 @@
-// Rules of the definitive password, the same ones the backend applies
-// (Backend/src/utils/senhas.js, validarNovaSenha). Checking them here only saves
-// a round trip: the backend checks again on every call.
 export const PASSWORD_MIN_LENGTH = 8
 export const PASSWORD_MAX_LENGTH = 128
 
 export const NEW_PASSWORD_HELP = `Mínimo de ${PASSWORD_MIN_LENGTH} caracteres, diferente do seu usuário.`
 
-// Returns { newPassword?, confirmation? } with the message of each field that has a problem.
-// `login` is optional: the recovery link page doesn't know who the user is.
 export function validateNewPassword({ newPassword, confirmation, login }) {
   const errors = {}
 

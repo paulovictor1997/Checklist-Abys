@@ -1,5 +1,3 @@
-/* "Status em etapas": three steps joined by a line. The current one takes its state
-   color (A fazer: text color, Em andamento: amber, Concluída: green). */
 .status-stepper {
   --stepper-color: var(--color-text);
   display: grid;
@@ -15,7 +13,6 @@
   justify-content: center;
 }
 
-/* The line between one step and the next, behind the markers. */
 .status-stepper__step + .status-stepper__step::before {
   content: '';
   position: absolute;

@@ -1,6 +1,12 @@
 .public-layout {
   min-height: 100vh;
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-layout__main {
+  flex: 1 0 auto;
   display: grid;
   place-items: center;
   padding: 24px 16px;

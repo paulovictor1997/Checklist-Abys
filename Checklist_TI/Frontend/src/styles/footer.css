@@ -1,0 +1,7 @@
+.footer {
+  flex-shrink: 0;
+  padding: 16px;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}

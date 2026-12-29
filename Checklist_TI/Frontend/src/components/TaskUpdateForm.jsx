@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FiAlertCircle, FiCamera, FiX } from 'react-icons/fi'
 import { NOTE_MAX_LENGTH, PHOTO_LIMITS } from '../constants/tasks'
+import { useFileDrop } from '../hooks/useFileDrop'
 import { useLeaveWarning } from '../hooks/useLeaveWarning'
 import { Button } from './Button'
 import '../styles/task-update-form.css'
@@ -13,6 +14,7 @@ export function TaskUpdateForm({ disabled, onSubmit }) {
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const fileInput = useRef(null)
+  const formRef = useRef(null)
 
   const photosRef = useRef(photos)
   useEffect(() => {
@@ -41,6 +43,8 @@ export function TaskUpdateForm({ disabled, onSubmit }) {
     setPhotos([...photos, ...added])
     setError(problems.join(' '))
   }
+
+  const dragging = useFileDrop(formRef, { disabled: disabled || sending, onFiles: addFiles })
 
   function removePhoto(key) {
     const photo = photos.find((p) => p.key === key)
@@ -75,7 +79,7 @@ export function TaskUpdateForm({ disabled, onSubmit }) {
   const full = photos.length >= PHOTO_LIMITS.perUpdate
 
   return (
-    <form className="task-update-form" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className="task-update-form" onSubmit={handleSubmit} noValidate>
       <label htmlFor="update-text" className="form-field__label">
         Registrar andamento
       </label>
@@ -122,6 +126,7 @@ export function TaskUpdateForm({ disabled, onSubmit }) {
         <p id="update-help" className="form-field__help">
           Até {PHOTO_LIMITS.perUpdate} fotos (JPEG, PNG ou WebP, até {PHOTO_LIMITS.maxMegabytes} MB cada). Com foto, o
           texto é opcional.
+          <span className="task-update-form__drop-hint"> Você também pode arrastar as fotos para cá.</span>
         </p>
       )}
 
@@ -148,6 +153,13 @@ export function TaskUpdateForm({ disabled, onSubmit }) {
           {sending ? (photos.length ? 'Enviando fotos…' : 'Registrando…') : 'Registrar'}
         </Button>
       </div>
+
+      {dragging && (
+        <div className="task-update-form__drop" aria-hidden="true">
+          <FiCamera />
+          Solte as fotos aqui
+        </div>
+      )}
     </form>
   )
 }

@@ -2,8 +2,25 @@ import { useId, useLayoutEffect, useRef } from 'react'
 import { FiX } from 'react-icons/fi'
 import '../styles/dialog.css'
 
-export function Dialog({ title, onClose, busy = false, dismissible = true, size = 'normal', onKeyDown, children }) {
+function isOnBackdrop(event) {
+  const dialog = event.currentTarget
+  if (event.target !== dialog) return false
+  const { left, right, top, bottom } = dialog.getBoundingClientRect()
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom
+}
+
+export function Dialog({
+  title,
+  onClose,
+  busy = false,
+  dismissible = true,
+  closeOnBackdrop = false,
+  size = 'normal',
+  onKeyDown,
+  children,
+}) {
   const ref = useRef(null)
+  const pressedBackdrop = useRef(false)
   const titleId = useId()
 
   useLayoutEffect(() => {
@@ -27,6 +44,16 @@ export function Dialog({ title, onClose, busy = false, dismissible = true, size 
     onKeyDown?.(event)
   }
 
+  function handlePointerDown(event) {
+    pressedBackdrop.current = isOnBackdrop(event)
+  }
+
+  function handleClick(event) {
+    const shouldClose = pressedBackdrop.current && isOnBackdrop(event)
+    pressedBackdrop.current = false
+    if (closeOnBackdrop && shouldClose && !busy && dismissible) onClose()
+  }
+
   return (
     <dialog
       ref={ref}
@@ -34,6 +61,8 @@ export function Dialog({ title, onClose, busy = false, dismissible = true, size 
       aria-labelledby={titleId}
       onCancel={handleCancel}
       onKeyDown={handleKeyDown}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
     >
       <div className="dialog__header">
         <h2 id={titleId} className="dialog__title">

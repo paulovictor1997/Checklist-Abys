@@ -22,6 +22,7 @@ export function PhotoViewer({ photos, startIndex, caption, onClose }) {
     <Dialog
       title={many ? `Foto ${index + 1} de ${photos.length}` : 'Foto'}
       size="wide"
+      closeOnBackdrop
       onClose={onClose}
       onKeyDown={handleKeyDown}
     >
